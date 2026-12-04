@@ -1,0 +1,71 @@
+[package]
+name = "qorion-fuzz"
+description = "Coverage-guided fuzz targets (cargo-fuzz, nightly toolchain). Not part of the main workspace."
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Separate workspace: built only with `cargo +nightly fuzz`, never by the pinned stable toolchain.
+[workspace]
+members = ["."]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+qorion-codec = { path = "../crates/qorion-codec" }
+qorion-crypto = { path = "../crates/qorion-crypto" }
+qorion-crypto-provider-rust = { path = "../crates/qorion-crypto-provider-rust" }
+qorion-crypto-provider-aws-lc = { path = "../crates/qorion-crypto-provider-aws-lc" }
+qorion-hashing = { path = "../crates/qorion-hashing" }
+qorion-merkle = { path = "../crates/qorion-merkle" }
+qorion-primitives = { path = "../crates/qorion-primitives" }
+qorion-transaction = { path = "../crates/qorion-transaction" }
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "signed_transaction"
+path = "fuzz_targets/signed_transaction.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "transaction_body"
+path = "fuzz_targets/transaction_body.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "crypto_objects"
+path = "fuzz_targets/crypto_objects.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "merkle_verify"
+path = "fuzz_targets/merkle_verify.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ed25519_agreement"
+path = "fuzz_targets/ed25519_agreement.rs"
+test = false
+doc = false
+bench = false
+
+# Writes seed corpora (valid encodings) for the targets above: `cargo +nightly run --release --bin make_seeds`.
+[[bin]]
+name = "make_seeds"
+path = "src/make_seeds.rs"
+test = false
+doc = false
+bench = false

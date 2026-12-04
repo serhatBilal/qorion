@@ -1,5 +1,7 @@
 [workspace]
 resolver = "3"
+# fuzz/ is its own workspace (cargo +nightly fuzz)
+exclude = ["fuzz"]
 # Only the crates required by the current milestone exist. See docs/architecture/overview.md
 # for the intended structure and ROADMAP in README.md for when each crate is introduced.
 members = [

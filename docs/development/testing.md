@@ -10,6 +10,7 @@
 | non-malleability (M1) | no mutated signed transaction that still decodes verifies | `qorion-transaction` tests |
 | protocol (M1) | byte layouts against the spec, known-answer hashes and Merkle roots (computed independently with Python `hashlib`), Merkle proofs for every leaf of trees with 1–40 leaves and tampering, replay/downgrade/transplant attacks | `qorion-hashing`, `qorion-merkle`, `qorion-transaction` |
 | third-party vectors (M1) | ed25519-speccheck (12) and Wycheproof EdDSA (210) through both providers: identical decisions required, Wycheproof valid/invalid results required | `crates/qorion-crypto-provider-aws-lc/tests/ed25519_vectors.rs` |
+| coverage-guided fuzzing (M1) | `cargo +nightly fuzz` targets: `signed_transaction`, `transaction_body`, `crypto_objects` (canonicality: accepted input re-encodes identically), `merkle_verify` (no panic, no proof for a non-member, genuine proofs verify), `ed25519_agreement` (both providers decide alike). Seeds from `make_seeds`. First local run 2026-12-04: 10 min per target, 56.7 M executions in total, no failure. CI: 60 s per target | `fuzz/` |
 | mutation (manual, M0) | disabling security checks must fail tests; results in ADR-0006 | — |
 
 Rules: library code must not panic on input (clippy denies `unwrap`, `expect`, `panic`,
@@ -17,6 +18,11 @@ indexing and unchecked arithmetic outside tests); a test is reported as passed o
 
 CI runs `infrastructure/scripts/check.sh`-equivalent steps on every push.
 
-Planned: ACVP and Wycheproof vectors for ML-DSA, SLH-DSA and ML-KEM;
-coverage-guided `cargo-fuzz` targets for every decoder (needs a nightly toolchain, which is
-not installed; the deterministic canonicality tests are the current substitute).
+Run the fuzzers locally (nightly + cargo-fuzz, `docs/development/setup.md`):
+
+```sh
+cd fuzz && cargo +nightly run --release --bin make_seeds
+cargo +nightly fuzz run signed_transaction corpus/signed_transaction -- -max_total_time=600
+```
+
+Planned: ACVP and Wycheproof vectors for ML-DSA, SLH-DSA and ML-KEM.

@@ -35,8 +35,8 @@ strings and decode them with `qorion-crypto`'s strict decoders.
 ## Consequences
 * The canonicality property ("decode succeeds ⇒ re-encoding gives the same bytes") is tested
   on random and mutated inputs for every consensus type (`qorion-codec` feature `fuzzing`).
-  This is deterministic random testing, not coverage-guided fuzzing; `cargo-fuzz` targets need
-  a nightly toolchain and are a follow-up.
+  This is deterministic random testing; in addition, coverage-guided `cargo-fuzz` targets
+  (nightly, `fuzz/`) check the same property for the transaction and crypto encodings.
 * Hand-written impls can drift from the spec: each type has a byte-layout test against the
   specification.
 * Encodings are a little larger than with variable-length integers (e.g. 8 bytes per nonce);

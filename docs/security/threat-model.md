@@ -54,9 +54,9 @@ network, consensus or storage exists yet; their threat models are added with tho
   an RNG failure panics there instead of returning an error.
 * **Known-answer tests**: ACVP / Wycheproof vectors are not yet run (planned, see
   `docs/development/testing.md`); differential testing is the current substitute.
-* **Fuzzing**: transaction and codec decoders are checked with deterministic random and
-  mutation testing of the canonicality property (M1); coverage-guided fuzzing (`cargo-fuzz`,
-  nightly) is not yet set up.
+* **Fuzzing depth**: coverage-guided fuzzing exists (`fuzz/`, 10 min per target so far, no
+  findings); short runs say little about rare paths, so longer campaigns (hours, OSS-Fuzz-like)
+  are needed before any public network.
 * **Key storage**: secret keys have a canonical encoding but no encrypted storage format.
 * **Memory**: zeroization does not cover copies made by the OS (swap, core dumps) or by the
   compiler (moves); no `mlock`.

@@ -17,6 +17,8 @@
   policy layer, stateless validation, nonce/expiry replay checks. RFC-0002.
 * Protocol docs: `codec.md`, `hashing.md`, `merkle.md`, `transaction.md`.
 * EXP-001 harness: verification over a pool of distinct signatures.
+* `fuzz/`: cargo-fuzz targets (signed transaction, body, crypto objects, Merkle verification,
+  Ed25519 provider agreement), seed generator, CI smoke job; first run 56.7 M executions, no failure.
 * EXP-002: ed25519-speccheck and Wycheproof vectors through both providers.
 * `experiments/bench-common` (shared measurement code); EXP-003 harness and first full run
   (`results/EXP-003/2026-12-04`): block space, not CPU, limits post-quantum throughput; the

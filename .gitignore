@@ -3,3 +3,7 @@
 /results/local/
 *.pyc
 .env
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/
+/fuzz/coverage/

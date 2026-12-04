@@ -13,3 +13,24 @@ jobs:
         run: cargo install --locked cargo-audit@0.23.0 cargo-deny@0.22.3
       - name: checks
         run: infrastructure/scripts/check.sh
+  fuzz-smoke:
+    # Short coverage-guided run of every fuzz target from the generated seed corpora; long runs
+    # are done locally (docs/development/testing.md). Nightly is used only here, never for the
+    # main build.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: nightly toolchain and cargo-fuzz
+        run: |
+          rustup toolchain install nightly --profile minimal
+          cargo install --locked cargo-fuzz@0.13.2
+      - name: seed corpora
+        working-directory: fuzz
+        run: cargo +nightly run --release --bin make_seeds
+      - name: fuzz each target for 60 s
+        working-directory: fuzz
+        run: |
+          mkdir -p corpus/merkle_verify
+          for t in signed_transaction transaction_body crypto_objects merkle_verify ed25519_agreement; do
+            cargo +nightly fuzz run "$t" "corpus/$t" -- -max_total_time=60 -rss_limit_mb=4096
+          done
