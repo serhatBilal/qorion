@@ -64,21 +64,22 @@ pub fn write(dir: &Path) -> Result<(), String> {
     let _ = writeln!(s, "## Latency (single thread)\n");
     let _ = writeln!(
         s,
-        "| provider | scheme | layer | op | payload | n | median | p95 | p99 | ops/s |"
+        "Verification series cycle through `inputs` distinct signatures of the same message.\n\n| provider | scheme | layer | op | payload | n | inputs | median | p95 | p99 | ops/s |"
     );
-    let _ = writeln!(s, "|---|---|---|---|---:|---:|---:|---:|---:|---:|");
+    let _ = writeln!(s, "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|");
     for r in &results {
         for x in &r.series {
             let m = &x.summary;
             let _ = writeln!(
                 s,
-                "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {:.0} |",
+                "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {:.0} |",
                 r.provider,
                 r.scheme,
                 x.layer,
                 x.op,
                 x.payload_bytes,
                 m.n,
+                x.distinct_inputs,
                 us(m.median_ns),
                 opt_us(m.p95_ns),
                 opt_us(m.p99_ns),

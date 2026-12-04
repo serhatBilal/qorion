@@ -30,6 +30,11 @@ pub struct Profile {
     pub budget_ms: u64,
     /// Duration of the multi-threaded verification throughput run.
     pub parallel_ms: u64,
+    /// Verification is timed over a pool of distinct signatures, used round-robin (EXP-001b:
+    /// SLH-DSA verification cost depends on the signature). Up to this many signatures ...
+    pub verify_pool: usize,
+    /// ... or as many as can be made in this time per pool, but never fewer than two.
+    pub pool_budget_ms: u64,
 }
 
 pub const PAYLOADS: [usize; 4] = [100, 1024, 4096, 16384];
@@ -38,6 +43,8 @@ impl Profile {
     /// Pipeline check only: not for reported results.
     pub const SMOKE: Profile = Profile {
         name: "smoke",
+        verify_pool: 2,
+        pool_budget_ms: 1000,
         warmup: 2,
         target_iters: 20,
         min_iters: 3,
@@ -46,6 +53,8 @@ impl Profile {
     };
     pub const QUICK: Profile = Profile {
         name: "quick",
+        verify_pool: 8,
+        pool_budget_ms: 5000,
         warmup: 20,
         target_iters: 500,
         min_iters: 20,
@@ -54,6 +63,8 @@ impl Profile {
     };
     pub const FULL: Profile = Profile {
         name: "full",
+        verify_pool: 32,
+        pool_budget_ms: 20000,
         warmup: 200,
         target_iters: 10_000,
         min_iters: 100,
@@ -80,6 +91,9 @@ pub struct Series {
     /// Thread CPU time over the timed iterations and their wall time (CPU consumption).
     pub cpu_ns: Option<u64>,
     pub wall_ns: u64,
+    /// Distinct inputs cycled through (verification: signatures; 1 in results before EXP-001b).
+    #[serde(default = "one")]
+    pub distinct_inputs: usize,
     /// Per-iteration latencies (ns), written to the raw samples file, not to the summary.
     #[serde(skip)]
     pub samples: Vec<u64>,
@@ -137,6 +151,25 @@ pub struct WorkerResult {
 /// Deterministic payload of `len` bytes (content does not affect the algorithms' cost model,
 /// but fixing it makes runs byte-for-byte repeatable).
 #[must_use]
+const fn one() -> usize {
+    1
+}
+
+/// Distinct signatures over the same message: up to `verify_pool`, within `pool_budget_ms`,
+/// at least two.
+fn pool<T>(
+    profile: &Profile,
+    mut sign: impl FnMut() -> Result<T, CryptoError>,
+) -> Result<Vec<T>, CryptoError> {
+    let budget = Duration::from_millis(profile.pool_budget_ms);
+    let start = Instant::now();
+    let mut out = Vec::with_capacity(profile.verify_pool);
+    while out.len() < profile.verify_pool && (out.len() < 2 || start.elapsed() < budget) {
+        out.push(sign()?);
+    }
+    Ok(out)
+}
+
 pub fn payload(len: usize) -> Vec<u8> {
     (0..len)
         .map(|i| (i.wrapping_mul(31).wrapping_add(7) % 256) as u8)
@@ -189,6 +222,7 @@ fn series(
         summary,
         cpu_ns,
         wall_ns,
+        distinct_inputs: 1,
         samples,
     })
 }
@@ -227,20 +261,32 @@ pub fn run(
             black_box(signer.sign(&msg)?);
             Ok(())
         })?);
-        let env = signer.sign(&msg)?;
-        envelope_len = env.encode()?.len();
-        out.push(series(profile, "policy", "verify", len, || {
-            verify_with_policy(provider, policy, &pk, black_box(&msg), &env)
-        })?);
+        let envs = pool(profile, || signer.sign(&msg))?;
+        envelope_len = envs
+            .first()
+            .ok_or(CryptoError::Provider("empty signature pool"))?
+            .encode()?
+            .len();
+        let mut i = 0;
+        let mut x = series(profile, "policy", "verify", len, || {
+            i = (i + 1) % envs.len();
+            verify_with_policy(provider, policy, &pk, black_box(&msg), &envs[i])
+        })?;
+        x.distinct_inputs = envs.len();
+        out.push(x);
         if single {
             out.push(series(profile, "raw", "sign", len, || {
                 black_box(raw_signer.sign(&msg)?);
                 Ok(())
             })?);
-            let sig = raw_signer.sign(&msg)?;
-            out.push(series(profile, "raw", "verify", len, || {
-                provider.verify_raw(&raw_pk, black_box(&msg), &sig)
-            })?);
+            let sigs = pool(profile, || raw_signer.sign(&msg))?;
+            let mut i = 0;
+            let mut x = series(profile, "raw", "verify", len, || {
+                i = (i + 1) % sigs.len();
+                provider.verify_raw(&raw_pk, black_box(&msg), &sigs[i])
+            })?;
+            x.distinct_inputs = sigs.len();
+            out.push(x);
         }
         // the component message construction alone (domain separation cost)
         out.push(series(profile, "policy", "component_message", len, || {
@@ -312,17 +358,20 @@ fn parallel_verify(
     let threads = std::thread::available_parallelism().map_or(1, usize::from);
     let len = 1024;
     let msg = payload(len);
-    let env = signer.sign(&msg)?;
+    let envs = pool(profile, || signer.sign(&msg))?;
     let pk = signer.public_key();
     let deadline = Duration::from_millis(profile.parallel_ms);
     let start = Instant::now();
     let counts: Vec<Result<u64, CryptoError>> = std::thread::scope(|s| {
         let handles: Vec<_> = (0..threads)
-            .map(|_| {
-                s.spawn(|| {
+            .map(|t| {
+                let (envs, msg) = (&envs, &msg);
+                s.spawn(move || {
                     let mut n = 0u64;
+                    let mut i = t;
                     while start.elapsed() < deadline {
-                        verify_with_policy(provider, policy, pk, &msg, &env)?;
+                        i = (i + 1) % envs.len();
+                        verify_with_policy(provider, policy, pk, msg, &envs[i])?;
                         n += 1;
                     }
                     Ok(n)
@@ -365,13 +414,13 @@ pub fn write_samples(path: &Path, r: &WorkerResult) -> std::io::Result<()> {
 /// One row per series (summary statistics) for spreadsheet use.
 pub fn write_csv(path: &Path, r: &WorkerResult) -> std::io::Result<()> {
     let mut s = String::from(
-        "provider,scheme,layer,op,payload_bytes,n,warmup,mean_ns,sd_ns,min_ns,median_ns,p95_ns,p99_ns,max_ns,ops_per_sec,cpu_ns,wall_ns\n",
+        "provider,scheme,layer,op,payload_bytes,n,warmup,mean_ns,sd_ns,min_ns,median_ns,p95_ns,p99_ns,max_ns,ops_per_sec,cpu_ns,wall_ns,distinct_inputs\n",
     );
     for x in &r.series {
         let m = &x.summary;
         let opt = |v: Option<u64>| v.map_or(String::new(), |v| v.to_string());
         s.push_str(&format!(
-            "{},{},{},{},{},{},{},{:.1},{:.1},{},{:.1},{},{},{},{:.3},{},{}\n",
+            "{},{},{},{},{},{},{},{:.1},{:.1},{},{:.1},{},{},{},{:.3},{},{},{}\n",
             r.provider,
             r.scheme,
             x.layer,
@@ -388,7 +437,8 @@ pub fn write_csv(path: &Path, r: &WorkerResult) -> std::io::Result<()> {
             m.max_ns,
             m.ops_per_sec,
             opt(x.cpu_ns),
-            x.wall_ns
+            x.wall_ns,
+            x.distinct_inputs
         ));
     }
     std::fs::write(path, s)
