@@ -49,11 +49,12 @@ network, consensus or storage exists yet; their threat models are added with tho
 * **Ed25519 verification semantics**: one rule fixed by ADR-0011 after EXP-002 found the two
   providers disagreeing on small-order keys/nonces (a consensus split). Both now agree on the
   speccheck and Wycheproof vectors; non-canonical encodings are covered only by four vectors.
-* **ML-DSA edge cases**: no cross-provider edge-case vectors yet (Wycheproof/ACVP planned).
+* **PQC vector coverage**: Wycheproof ML-DSA-65 / ML-KEM-768 and ACVP SLH-DSA vectors pass
+  (both providers agree on all ML-DSA vectors run). Not covered: vectors needing a non-empty
+  context through our interface (unused by design), ML-KEM on a second provider (no
+  differential check for the KEM), encapsulation with fixed randomness.
 * **OS RNG failure**: two upstream APIs take infallible RNGs (SLH-DSA keygen, ML-KEM encaps);
   an RNG failure panics there instead of returning an error.
-* **Known-answer tests**: ACVP / Wycheproof vectors are not yet run (planned, see
-  `docs/development/testing.md`); differential testing is the current substitute.
 * **Fuzzing depth**: coverage-guided fuzzing exists (`fuzz/`, 10 min per target so far, no
   findings); short runs say little about rare paths, so longer campaigns (hours, OSS-Fuzz-like)
   are needed before any public network.

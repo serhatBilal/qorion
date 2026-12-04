@@ -19,6 +19,8 @@ rand_core.workspace = true
 zeroize.workspace = true
 
 [dev-dependencies]
+# Test-vector parsing only.
+serde_json = "1.0"
 qorion-crypto = { workspace = true, features = ["conformance"] }
 
 [lints]

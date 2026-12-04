@@ -50,8 +50,10 @@ fn mark(b: bool) -> &'static str {
 
 #[test]
 fn speccheck_cases_agree() {
-    let cases: serde_json::Value =
-        serde_json::from_str(include_str!("vectors/ed25519-speccheck/cases.json")).unwrap();
+    let cases: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../test-vectors/ed25519-speccheck/cases.json"
+    ))
+    .unwrap();
     let mut disagree = Vec::new();
     println!("speccheck case | RustCrypto | AWS-LC");
     for (i, c) in cases.as_array().unwrap().iter().enumerate() {
@@ -91,8 +93,10 @@ fn speccheck_cases_agree() {
 
 #[test]
 fn wycheproof_vectors_agree_and_match_expectations() {
-    let w: serde_json::Value =
-        serde_json::from_str(include_str!("vectors/wycheproof/ed25519_test.json")).unwrap();
+    let w: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../test-vectors/wycheproof/ed25519_test.json"
+    ))
+    .unwrap();
     let (mut disagree, mut wrong) = (Vec::new(), Vec::new());
     let mut total = 0;
     for g in w["testGroups"].as_array().unwrap() {

@@ -322,6 +322,11 @@ fn ml_kem_ek_bytes(dk: &DecapsulationKey<MlKem768>) -> Vec<u8> {
 }
 
 impl KemProvider for RustCryptoProvider {
+    fn derive_kem_public_key(&self, sk: &SecretKey) -> Result<PublicKey, CryptoError> {
+        require_kem(sk.algorithm())?;
+        PublicKey::from_raw(sk.algorithm(), ml_kem_ek_bytes(&ml_kem_dk(sk)?))
+    }
+
     fn kem_algorithms(&self) -> &'static [AlgorithmId] {
         KEM_ALGORITHMS
     }

@@ -96,6 +96,12 @@ pub trait KemProvider: ProviderInfo + Send + Sync {
     /// Unsupported or non-KEM algorithm; randomness failure.
     fn generate_kem_key(&self, alg: AlgorithmId) -> Result<(SecretKey, PublicKey), CryptoError>;
 
+    /// Recompute the encapsulation (public) key from a secret key in QORION's seed form.
+    ///
+    /// # Errors
+    /// Unsupported algorithm; invalid secret key.
+    fn derive_kem_public_key(&self, sk: &SecretKey) -> Result<PublicKey, CryptoError>;
+
     /// Encapsulate to `pk`: a ciphertext and the shared secret.
     ///
     /// # Errors

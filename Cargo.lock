@@ -408,6 +408,7 @@ dependencies = [
  "ml-kem",
  "qorion-crypto",
  "rand_core",
+ "serde_json",
  "slh-dsa",
  "zeroize",
 ]

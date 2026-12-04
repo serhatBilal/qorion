@@ -10,6 +10,7 @@
 | non-malleability (M1) | no mutated signed transaction that still decodes verifies | `qorion-transaction` tests |
 | protocol (M1) | byte layouts against the spec, known-answer hashes and Merkle roots (computed independently with Python `hashlib`), Merkle proofs for every leaf of trees with 1–40 leaves and tampering, replay/downgrade/transplant attacks | `qorion-hashing`, `qorion-merkle`, `qorion-transaction` |
 | third-party vectors (M1) | ed25519-speccheck (12) and Wycheproof EdDSA (210) through both providers: identical decisions required, Wycheproof valid/invalid results required | `crates/qorion-crypto-provider-aws-lc/tests/ed25519_vectors.rs` |
+| third-party PQC vectors (M1) | Wycheproof ML-DSA-65 verify (203 run) and seed keygen/signatures (81) through both providers; Wycheproof ML-KEM-768 keygen from seed (100), decapsulation (201), encapsulation-key checks (265); NIST ACVP SLH-DSA-SHA2-192s/192f keyGen (20) and sigVer (28). Provenance: `test-vectors/README.md` | `crates/qorion-crypto-provider-aws-lc/tests/pqc_vectors.rs`, `crates/qorion-crypto-provider-rust/tests/slh_dsa_acvp.rs` |
 | coverage-guided fuzzing (M1) | `cargo +nightly fuzz` targets: `signed_transaction`, `transaction_body`, `crypto_objects` (canonicality: accepted input re-encodes identically), `merkle_verify` (no panic, no proof for a non-member, genuine proofs verify), `ed25519_agreement` (both providers decide alike). Seeds from `make_seeds`. First local run 2026-12-04: 10 min per target, 56.7 M executions in total, no failure. CI: 60 s per target | `fuzz/` |
 | mutation (manual, M0) | disabling security checks must fail tests; results in ADR-0006 | — |
 
@@ -25,4 +26,9 @@ cd fuzz && cargo +nightly run --release --bin make_seeds
 cargo +nightly fuzz run signed_transaction corpus/signed_transaction -- -max_total_time=600
 ```
 
-Planned: ACVP and Wycheproof vectors for ML-DSA, SLH-DSA and ML-KEM.
+Vectors with a non-empty FIPS 204/205 context string, or for the internal interface, cannot be
+expressed through QORION's interface (empty context, ADR-0007) and are skipped there; for
+SLH-DSA they are run against the implementation directly. Not covered: ML-DSA/SLH-DSA
+pre-hash modes (unused), ML-KEM encapsulation with injected randomness (the provider API
+does not take it; the encapsulation-key input check is covered), and ML-KEM on AWS-LC (no KEM
+in that provider).

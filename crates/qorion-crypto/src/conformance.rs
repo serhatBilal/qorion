@@ -280,6 +280,8 @@ pub fn kem_algorithm<P: KemProvider + ?Sized>(p: &P, alg: AlgorithmId) {
     let (sk, pk) = p.generate_kem_key(alg).unwrap();
     assert_eq!(pk.as_bytes().len(), sizes.public_key);
     assert_eq!(sk.expose_secret().len(), sizes.secret_key);
+    // the encapsulation key is a function of the secret key (seed form)
+    assert_eq!(p.derive_kem_public_key(&sk).unwrap(), pk);
     let (ct, ss) = p.encapsulate(&pk).unwrap();
     assert_eq!(ct.as_bytes().len(), sizes.output);
     let ss2 = p.decapsulate(&sk, &ct).unwrap();
@@ -299,6 +301,11 @@ pub fn kem_algorithm<P: KemProvider + ?Sized>(p: &P, alg: AlgorithmId) {
     // KEM keys are refused by signature-kind checks
     assert!(matches!(
         p.generate_kem_key(AlgorithmId::MlDsa65),
+        Err(CryptoError::WrongAlgorithmKind { .. })
+    ));
+    let sig_sk = SecretKey::from_raw(AlgorithmId::MlDsa65, Zeroizing::new(vec![0; 32])).unwrap();
+    assert!(matches!(
+        p.derive_kem_public_key(&sig_sk),
         Err(CryptoError::WrongAlgorithmKind { .. })
     ));
     // secret key canonical encoding round trip

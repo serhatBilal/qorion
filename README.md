@@ -47,6 +47,8 @@ experiments/EXP-001-signature-benchmark   signature benchmark harness (binary `e
 experiments/EXP-003-transaction-overhead  transaction/block overhead harness (binary `exp003`)
 experiments/bench-common             statistics, environment record, frequency monitoring
 docs/{architecture,adr,rfc,protocol,security,research,experiments,development}
+fuzz/                                cargo-fuzz targets (nightly, separate workspace)
+test-vectors/                        third-party vectors (Wycheproof, speccheck, NIST ACVP) with provenance
 infrastructure/scripts/check.sh      all quality gates
 ```
 

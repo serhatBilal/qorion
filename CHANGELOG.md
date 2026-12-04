@@ -19,6 +19,10 @@
 * EXP-001 harness: verification over a pool of distinct signatures.
 * `fuzz/`: cargo-fuzz targets (signed transaction, body, crypto objects, Merkle verification,
   Ed25519 provider agreement), seed generator, CI smoke job; first run 56.7 M executions, no failure.
+* Third-party PQC vectors (`test-vectors/`): Wycheproof ML-DSA-65 and ML-KEM-768, NIST ACVP
+  SLH-DSA-SHA2-192s/192f (selection script `infrastructure/scripts/extract-acvp-slhdsa.py`);
+  all pass, both providers agree on ML-DSA. `KemProvider::derive_kem_public_key` (needed for
+  seed-based KEM vectors; in the conformance suite).
 * EXP-002: ed25519-speccheck and Wycheproof vectors through both providers.
 * `experiments/bench-common` (shared measurement code); EXP-003 harness and first full run
   (`results/EXP-003/2026-12-04`): block space, not CPU, limits post-quantum throughput; the
