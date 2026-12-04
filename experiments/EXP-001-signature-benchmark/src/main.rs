@@ -5,6 +5,7 @@
 //! exp001 worker --provider rustcrypto|aws-lc --scheme <policy> --profile P --out DIR
 //! exp001 report --in DIR
 //! exp001 compare --out DIR RUN_DIR RUN_DIR [...]
+//! exp001 sigvar  --provider P --algorithm A --sigs N --reps R --out DIR
 //! ```
 //!
 //! `run` records the environment, then starts one `worker` process per (provider, scheme) and
@@ -31,6 +32,7 @@ mod compare;
 mod cpufreq;
 mod env;
 mod report;
+mod sigvar;
 mod stats;
 
 use std::path::{Path, PathBuf};
@@ -90,6 +92,7 @@ fn main() -> ExitCode {
             .ok_or_else(|| "--in DIR required".to_string())
             .and_then(|d| report::write(Path::new(d))),
         "compare" => cmd_compare(rest),
+        "sigvar" => cmd_sigvar(&args),
         other => Err(format!("unknown command {other}")),
     };
     match result {
@@ -172,6 +175,42 @@ fn cmd_run(args: &Args) -> Result<(), String> {
     report::write(&out)?;
     println!("[exp001] done: {}", out.join("report.md").display());
     Ok(())
+}
+
+fn cmd_sigvar(args: &Args) -> Result<(), String> {
+    if cfg!(debug_assertions) {
+        return Err("refusing to benchmark a debug build".into());
+    }
+    let p = args.get("--provider").ok_or("--provider required")?;
+    let prov = provider(p).ok_or("unknown provider")?;
+    let a = args.get("--algorithm").ok_or("--algorithm required")?;
+    let alg = qorion_crypto::AlgorithmId::ALL
+        .into_iter()
+        .find(|x| x.name() == a)
+        .ok_or("unknown algorithm")?;
+    let num = |k: &str| -> Result<usize, String> {
+        args.get(k)
+            .ok_or(format!("{k} required"))?
+            .parse()
+            .map_err(|e| format!("{k}: {e}"))
+    };
+    let (sigs, reps) = (num("--sigs")?, num("--reps")?);
+    if sigs == 0 || reps == 0 {
+        return Err("--sigs and --reps must be positive".into());
+    }
+    let out = PathBuf::from(args.get("--out").ok_or("--out required")?);
+    std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+    let stem = file_stem(p, a);
+    let r = sigvar::run(
+        prov.as_ref(),
+        alg,
+        sigs,
+        reps,
+        &out.join(format!("{stem}.csv")),
+    )
+    .map_err(|e| e.to_string())?;
+    println!("{}", serde_json::to_string(&r).map_err(|e| e.to_string())?);
+    write_json(&out.join(format!("{stem}.json")), &r)
 }
 
 fn cmd_compare(rest: &[String]) -> Result<(), String> {
