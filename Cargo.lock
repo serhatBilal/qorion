@@ -391,8 +391,10 @@ name = "qorion-crypto-provider-aws-lc"
 version = "0.0.1"
 dependencies = [
  "aws-lc-rs",
+ "curve25519-dalek",
  "qorion-crypto",
  "qorion-crypto-provider-rust",
+ "serde_json",
  "zeroize",
 ]
 

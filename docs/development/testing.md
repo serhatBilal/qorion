@@ -9,6 +9,7 @@
 | canonicality (M1) | for codec, `TransactionBody`, `SignedTransaction`: random inputs and 1–3 stacked mutations (bit flips, byte edits, insertions, deletions, truncation, length-field overwrites) of valid encodings; property: decoding never panics and every accepted input re-encodes to itself. Fixed-seed SplitMix64, reproducible; not coverage-guided | `qorion-codec` feature `fuzzing`, `crates/qorion-transaction/tests/transaction.rs` |
 | non-malleability (M1) | no mutated signed transaction that still decodes verifies | `qorion-transaction` tests |
 | protocol (M1) | byte layouts against the spec, known-answer hashes and Merkle roots (computed independently with Python `hashlib`), Merkle proofs for every leaf of trees with 1–40 leaves and tampering, replay/downgrade/transplant attacks | `qorion-hashing`, `qorion-merkle`, `qorion-transaction` |
+| third-party vectors (M1) | ed25519-speccheck (12) and Wycheproof EdDSA (210) through both providers: identical decisions required, Wycheproof valid/invalid results required | `crates/qorion-crypto-provider-aws-lc/tests/ed25519_vectors.rs` |
 | mutation (manual, M0) | disabling security checks must fail tests; results in ADR-0006 | — |
 
 Rules: library code must not panic on input (clippy denies `unwrap`, `expect`, `panic`,
@@ -16,6 +17,6 @@ indexing and unchecked arithmetic outside tests); a test is reported as passed o
 
 CI runs `infrastructure/scripts/check.sh`-equivalent steps on every push.
 
-Planned: known-answer tests from NIST ACVP and Wycheproof through QORION's interfaces;
+Planned: ACVP and Wycheproof vectors for ML-DSA, SLH-DSA and ML-KEM;
 coverage-guided `cargo-fuzz` targets for every decoder (needs a nightly toolchain, which is
 not installed; the deterministic canonicality tests are the current substitute).

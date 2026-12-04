@@ -47,3 +47,8 @@ fn hybrid() {
 fn ml_kem_768() {
     conformance::kem_algorithm(&P, AlgorithmId::MlKem768);
 }
+
+#[test]
+fn ed25519_validity_rule() {
+    conformance::ed25519_validity_rule(&P);
+}

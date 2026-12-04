@@ -36,3 +36,8 @@ fn supported_policies() {
 fn hybrid() {
     conformance::hybrid(&P);
 }
+
+#[test]
+fn ed25519_validity_rule() {
+    conformance::ed25519_validity_rule(&P);
+}

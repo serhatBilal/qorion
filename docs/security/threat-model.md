@@ -34,6 +34,7 @@ network, consensus or storage exists yet; their threat models are added with tho
 | malformed / oversized inputs | fixed-size containers, strict canonical decoding, no panics on input (clippy denies `unwrap`/indexing in library code) | `qorion-crypto` |
 | algorithm confusion (KEM as signature, relabelled ids) | typed `AlgorithmKind`, tags, per-object algorithm checks | `algorithm`, `keys`, providers |
 | downgrade / stripping / cross-key replay | strict AND policy, key commitment, domain separation | `policy`, RFC-0001 |
+| consensus split on Ed25519 edge cases | single validity rule (ADR-0011), enforced in every provider, conformance test | providers, EXP-002 |
 | Ed25519 malleability | `verify_strict` (RustCrypto); non-canonical `S` rejected by both providers (test) | providers |
 | secret leakage via logs | `SecretKey`/`SharedSecret` not `Clone`, `Debug` redacted; errors carry no data | `keys`, `error` |
 | secret remnants in memory | `Zeroizing` buffers; upstream `zeroize` features enabled for expanded keys | crypto crates |
@@ -45,10 +46,10 @@ network, consensus or storage exists yet; their threat models are added with tho
 ## Known gaps (open)
 * **Side channels**: no constant-time verification of our code or of the providers. Upstream
   `ml-dsa` 0.1.2 lists recent constant-time fixes, which shows this is an active risk area.
-* **Ed25519 verification semantics**: implementations differ on edge cases (small-order points,
-  non-canonical `R`/`A`, cofactored vs cofactorless equation; Chalkias et al., *Taming the many
-  EdDSAs*, 2020). Only non-canonical `S` and random tampering are tested so far. Consensus needs
-  one exact rule set, tested against all providers (follow-up of EXP-002).
+* **Ed25519 verification semantics**: one rule fixed by ADR-0011 after EXP-002 found the two
+  providers disagreeing on small-order keys/nonces (a consensus split). Both now agree on the
+  speccheck and Wycheproof vectors; non-canonical encodings are covered only by four vectors.
+* **ML-DSA edge cases**: no cross-provider edge-case vectors yet (Wycheproof/ACVP planned).
 * **OS RNG failure**: two upstream APIs take infallible RNGs (SLH-DSA keygen, ML-KEM encaps);
   an RNG failure panics there instead of returning an error.
 * **Known-answer tests**: ACVP / Wycheproof vectors are not yet run (planned, see

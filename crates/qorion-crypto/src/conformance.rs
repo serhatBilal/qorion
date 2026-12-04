@@ -226,6 +226,55 @@ pub fn hybrid<P: SignatureProvider + ?Sized>(p: &P) {
 }
 
 /// KEM behaviour of one algorithm.
+/// QORION Ed25519 validity rule (ADR-0011): signatures with a small-order public key `A` or
+/// a small-order `R` are rejected, mixed-order ones that satisfy the equation are accepted.
+/// Vectors: ed25519-speccheck cases 0, 1, 2 (reject) and 3 (accept), Chalkias et al. 2020;
+/// all four were produced by that project, not by QORION.
+pub fn ed25519_validity_rule<P: SignatureProvider + ?Sized>(p: &P) {
+    fn hex(s: &str) -> Vec<u8> {
+        (0..s.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap())
+            .collect()
+    }
+    // (message, public key, signature, accepted)
+    let cases = [
+        (
+            "8c93255d71dcab10e8f379c26200f3c7bd5f09d9bc3068d3ef4edeb4853022b6",
+            "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+            "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a0000000000000000000000000000000000000000000000000000000000000000",
+            false,
+        ),
+        (
+            "9bd9f44f4dcc75bd531b56b2cd280b0bb38fc1cd6d1230e14861d861de092e79",
+            "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+            "f7badec5b8abeaf699583992219b7b223f1df3fbbea919844e3f7c554a43dd43a5bb704786be79fc476f91d3f3f89b03984d8068dcf1bb7dfc6637b45450ac04",
+            false,
+        ),
+        (
+            "aebf3f2601a0c8c5d39cc7d8911642f740b78168218da8471772b35f9d35b9ab",
+            "f7badec5b8abeaf699583992219b7b223f1df3fbbea919844e3f7c554a43dd43",
+            "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa8c4bd45aecaca5b24fb97bc10ac27ac8751a7dfe1baff8b953ec9f5833ca260e",
+            false,
+        ),
+        (
+            "9bd9f44f4dcc75bd531b56b2cd280b0bb38fc1cd6d1230e14861d861de092e79",
+            "cdb267ce40c5cd45306fa5d2f29731459387dbf9eb933b7bd5aed9a765b88d4d",
+            "9046a64750444938de19f227bb80485e92b83fdb4b6506c160484c016cc1852f87909e14428a7a1d62e9f22f3d3ad7802db02eb2e688b6c52fcd6648a98bd009",
+            true,
+        ),
+    ];
+    for (i, (m, pk, sig, ok)) in cases.into_iter().enumerate() {
+        let pk = PublicKey::from_raw(AlgorithmId::Ed25519, hex(pk)).unwrap();
+        let sig = Signature::from_raw(AlgorithmId::Ed25519, hex(sig)).unwrap();
+        assert_eq!(
+            p.verify_raw(&pk, &hex(m), &sig).is_ok(),
+            ok,
+            "speccheck case {i}"
+        );
+    }
+}
+
 pub fn kem_algorithm<P: KemProvider + ?Sized>(p: &P, alg: AlgorithmId) {
     let sizes = alg.sizes();
     let (sk, pk) = p.generate_kem_key(alg).unwrap();

@@ -40,6 +40,9 @@ ml-dsa = { version = "=0.1.2", default-features = false, features = ["alloc", "r
 slh-dsa = { version = "=0.2.0", features = ["zeroize"] }  # default features: upstream "alloc" alone does not build (needs pkcs8/alloc)
 ml-kem = { version = "=0.3.4", default-features = false, features = ["alloc", "zeroize"] }
 aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["aws-lc-sys", "alloc"] }
+# Ed25519 point checks in the AWS-LC provider (QORION Ed25519 validity rule, ADR-0011). Same
+# version ed25519-dalek already uses.
+curve25519-dalek = { version = "=5.1.0", default-features = false }
 sha3 = { version = "0.12", default-features = false }
 zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
 getrandom = { version = "0.4", features = ["sys_rng"] }

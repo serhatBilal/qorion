@@ -2,6 +2,11 @@
 
 ## M1 (in progress, unreleased)
 
+### Fixed
+* **Consensus split on Ed25519 edge cases** (EXP-002): AWS-LC accepted small-order public keys
+  and nonce points that RustCrypto rejects. One validity rule (ADR-0011), enforced in the AWS-LC
+  provider with `curve25519-dalek`; conformance test for every provider.
+
 ### Added
 * `qorion-codec`: hand-written canonical binary encoding, bounds before allocation, total
   decoding; deterministic canonicality checker (feature `fuzzing`). ADR-0010.
@@ -12,6 +17,7 @@
   policy layer, stateless validation, nonce/expiry replay checks. RFC-0002.
 * Protocol docs: `codec.md`, `hashing.md`, `merkle.md`, `transaction.md`.
 * EXP-001 harness: verification over a pool of distinct signatures.
+* EXP-002: ed25519-speccheck and Wycheproof vectors through both providers.
 * `experiments/bench-common` (shared measurement code); EXP-003 harness and first full run
   (`results/EXP-003/2026-12-04`): block space, not CPU, limits post-quantum throughput; the
   Merkle leaf hash is the largest non-signature validation cost.

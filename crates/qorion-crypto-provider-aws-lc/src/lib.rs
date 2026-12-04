@@ -18,12 +18,32 @@ use aws_lc_rs::signature::{
     ED25519, Ed25519KeyPair, KeyPair as _, ML_DSA_65, ML_DSA_65_SIGNING, ParsedPublicKey,
     PqdsaKeyPair,
 };
+use curve25519_dalek::edwards::CompressedEdwardsY;
 use qorion_crypto::provider::{require_same, require_signature};
 use qorion_crypto::{
     AlgorithmId, CryptoError, PreparedSigner, ProviderInfo, PublicKey, SecretKey, Signature,
     SignatureProvider,
 };
 use zeroize::Zeroizing;
+
+/// QORION Ed25519 validity rule (ADR-0011), the part AWS-LC does not enforce: the public key
+/// `A` and the signature's `R` must decode to curve points, and neither may be of small order.
+/// AWS-LC then checks `S < L` and the cofactorless equation. Together this is the rule
+/// `ed25519-dalek`'s `verify_strict` applies, so both providers accept the same signatures
+/// (EXP-002). The checks use `curve25519-dalek`; nothing is implemented here.
+fn ed25519_point_rule(a: &[u8], sig: &[u8]) -> Result<(), CryptoError> {
+    let point = |b: Option<&[u8]>| -> Result<(), CryptoError> {
+        let bytes: [u8; 32] = b
+            .and_then(|x| x.try_into().ok())
+            .ok_or(CryptoError::VerificationFailed)?;
+        match CompressedEdwardsY(bytes).decompress() {
+            Some(p) if !p.is_small_order() => Ok(()),
+            _ => Err(CryptoError::VerificationFailed),
+        }
+    };
+    point(Some(a))?;
+    point(sig.get(..32))
+}
 
 const SIGNATURE_ALGORITHMS: &[AlgorithmId] = &[AlgorithmId::Ed25519, AlgorithmId::MlDsa65];
 
@@ -142,6 +162,9 @@ impl SignatureProvider for AwsLcProvider {
     fn verify_raw(&self, pk: &PublicKey, msg: &[u8], sig: &Signature) -> Result<(), CryptoError> {
         require_same(pk, sig)?;
         require_signature(self, pk.algorithm())?;
+        if pk.algorithm() == AlgorithmId::Ed25519 {
+            ed25519_point_rule(pk.as_bytes(), sig.as_bytes())?;
+        }
         parse(pk)?
             .verify_sig(msg, sig.as_bytes())
             .map_err(|_| CryptoError::VerificationFailed)
