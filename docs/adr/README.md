@@ -15,4 +15,4 @@ consequences, status). An accepted ADR is changed only by a new ADR that superse
 | [0008](0008-benchmark-methodology.md) | Custom process-isolated benchmark harness with raw samples | Accepted |
 | [0009](0009-dependency-policy.md) | Dependency policy: minimal, exact-pinned crypto, cargo-audit and cargo-deny | Accepted |
 | [0010](0010-canonical-codec.md) | Hand-written canonical codec for consensus objects (`qorion-codec`) | Accepted |
-| [0011](0011-ed25519-validity-rule.md) | One Ed25519 validity rule for consensus (strict: no small-order `A`/`R`) | Accepted |
+| [0011](0011-ed25519-validity-rule.md) | One Ed25519 validity rule for consensus (strict: no small-order `A`/`R`; amended 2026-12-04: same rule for key registration) | Accepted |

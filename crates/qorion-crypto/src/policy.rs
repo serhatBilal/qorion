@@ -450,6 +450,34 @@ pub fn sign_with_policy<P: SignatureProvider + ?Sized>(
     PolicySigner::new(provider, sk, pk)?.sign(msg)
 }
 
+/// Check that `pk` may be registered (account creation, key rotation): its components match
+/// its policy and every component key is valid for `provider` (for Ed25519: a curve point not
+/// of small order, ADR-0011). All providers must decide alike; consensus depends on it.
+///
+/// # Errors
+/// [`CryptoError::PolicyViolation`], [`CryptoError::InvalidKey`], unsupported algorithm.
+pub fn validate_policy_public_key<P: SignatureProvider + ?Sized>(
+    provider: &P,
+    pk: &PolicyPublicKey,
+) -> Result<(), CryptoError> {
+    let algs = pk.policy.components();
+    if pk.keys.len() != algs.len() {
+        return Err(CryptoError::PolicyViolation(
+            "component count does not match the policy",
+        ));
+    }
+    for (key, &alg) in pk.keys.iter().zip(algs) {
+        if key.algorithm() != alg {
+            return Err(CryptoError::PolicyViolation(
+                "component algorithm does not match the policy",
+            ));
+        }
+        require_signature(provider, alg)?;
+        provider.validate_public_key(key)?;
+    }
+    Ok(())
+}
+
 /// Verify `envelope` over `msg` for an account whose registered policy is `expected`.
 ///
 /// `expected` comes from the verifier's state (e.g. the account record), **never** from the

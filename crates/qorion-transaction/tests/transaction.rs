@@ -239,19 +239,18 @@ fn signatures_do_not_move_between_transactions_or_accounts() {
         verify_signed(&P, &CFG, &swapped, a.pk()),
         Err(TxError::Crypto(_))
     ));
-    // b's key does not verify a's transaction: the sender commitment does not match
-    assert_eq!(
+    // b's key does not verify a's transaction (each component signature is bound to the
+    // commitment of the key that made it)
+    assert!(matches!(
         verify_signed(&P, &CFG, &t1, b.pk()),
-        Err(TxError::SenderMismatch)
-    );
-    // b re-signs a's body: still a's sender field
-    let mut stolen = t1.body.clone();
-    stolen.sender = b.id();
-    let by_b = stolen.sign(&b.signer).unwrap();
-    assert_eq!(
+        Err(TxError::Crypto(_))
+    ));
+    // b signs a body naming a as the sender: the verifier uses a's registered key
+    let by_b = a.transfer(b.id(), 0).sign(&b.signer).unwrap();
+    assert!(matches!(
         verify_signed(&P, &CFG, &by_b, a.pk()),
-        Err(TxError::SenderMismatch)
-    );
+        Err(TxError::Crypto(_))
+    ));
 }
 
 #[test]
@@ -274,11 +273,14 @@ fn policy_downgrade_fails() {
     // different account (the commitment covers the policy)
     let ed_only =
         PolicyPublicKey::new(SignaturePolicy::Ed25519, vec![h.pk().keys()[0].clone()]).unwrap();
+    // is a different account (the commitment covers the policy), so state never returns it
+    // for h; even if a buggy caller passed it, the signature is bound to the hybrid key's
+    // commitment and fails
     assert_ne!(AccountId::of(&ed_only), h.id());
-    assert_eq!(
+    assert!(matches!(
         verify_signed(&P, &CFG, &down, &ed_only),
-        Err(TxError::SenderMismatch)
-    );
+        Err(TxError::Crypto(_))
+    ));
     // and the original envelope with one component removed does not decode as hybrid
     assert!(
         SignatureEnvelope::new(
@@ -328,11 +330,31 @@ fn stateless_rules() {
     );
     // and an unknown version does not decode at all
     assert!(SignedTransaction::from_bytes(&v2.to_bytes().unwrap()).is_err());
-    // signing with the wrong key is refused up front
+    // rotation to the registered key itself, and an experimental key where not allowed
+    let same = sign(&|x| {
+        x.payload = Payload::RotateKey {
+            new_key: a.pk().clone(),
+        }
+    });
     assert_eq!(
-        a.transfer(b.id(), 0).sign(&b.signer),
-        Err(TxError::SenderMismatch)
+        verify_signed(&P, &CFG, &same, a.pk()),
+        Err(TxError::SelfReference)
     );
+    let hybrid = Account::new(SignaturePolicy::HybridEd25519MlDsa65);
+    let exp = sign(&|x| {
+        x.payload = Payload::RotateKey {
+            new_key: hybrid.pk().clone(),
+        }
+    });
+    let strict = ValidationConfig {
+        allow_experimental: false,
+        ..CFG
+    };
+    assert_eq!(
+        verify_signed(&P, &strict, &exp, a.pk()),
+        Err(TxError::ExperimentalPolicy)
+    );
+    assert!(verify_signed(&P, &CFG, &exp, a.pk()).is_ok());
 }
 
 #[test]

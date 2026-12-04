@@ -23,6 +23,9 @@ qorion-hashing = { path = "../crates/qorion-hashing" }
 qorion-merkle = { path = "../crates/qorion-merkle" }
 qorion-primitives = { path = "../crates/qorion-primitives" }
 qorion-transaction = { path = "../crates/qorion-transaction" }
+qorion-block = { path = "../crates/qorion-block" }
+qorion-state = { path = "../crates/qorion-state" }
+qorion-runtime = { path = "../crates/qorion-runtime" }
 
 [profile.release]
 debug = 1
@@ -58,6 +61,13 @@ bench = false
 [[bin]]
 name = "ed25519_agreement"
 path = "fuzz_targets/ed25519_agreement.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "chain_objects"
+path = "fuzz_targets/chain_objects.rs"
 test = false
 doc = false
 bench = false

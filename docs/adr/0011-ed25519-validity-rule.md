@@ -39,5 +39,13 @@ is introduced (that would be a new rule version).
   code for them); AWS-LC still independently checks `S < L` and the equation.
 * Not covered by the vectors: behaviour on non-canonical encodings beyond speccheck cases 8–11
   (both reject). Further vectors (e.g. from ZIP-215's test set) are a follow-up.
-* Registering a small-order key in CreateAccount is still possible, but no transaction from
-  such an account can verify. Rejecting such keys at registration is a hygiene follow-up (M2).
+* **Amendment (2026-12-04, M2 design):** the same point rule applies to key registration.
+  `validate_public_key` for Ed25519 requires `A` to decompress and not be of small order, in
+  every provider. Writing M2's key-registration rules showed that AWS-LC alone checked only the
+  key's length, while RustCrypto rejected non-points and small-order keys: a second provider
+  disagreement, this time on whether CreateAccount (and key rotation) is valid. A
+  non-decompressible key, half of all 32-byte strings, triggers it with no special effort.
+  The AWS-LC provider now applies the check (`curve25519-dalek`), the conformance test covers
+  it (small-order key, a non-point, a mixed-order key), and the `ed25519_agreement` fuzz target
+  compares key validity too. Mutation check: with the AWS-LC check removed, the fuzzer reports
+  the disagreement within seconds.

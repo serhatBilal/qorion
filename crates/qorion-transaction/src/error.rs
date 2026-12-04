@@ -18,13 +18,12 @@ pub enum TxError {
     WrongChain,
     /// The body's policy, the envelope's policy and the sender key's policy disagree.
     PolicyMismatch,
-    /// The sender field is not the key commitment of the key used to verify.
-    SenderMismatch,
     /// An experimental policy (the hybrid) where the configuration does not allow it.
     ExperimentalPolicy,
     /// A transfer of zero.
     ZeroAmount,
-    /// A transfer to the sender itself, or an account creation of the sender's own key.
+    /// A transfer to the sender itself, an account creation of the sender's own key, or a
+    /// rotation to the key already registered.
     SelfReference,
     /// Not the sender's next nonce (replay, reordering or gap).
     NonceMismatch {
@@ -62,7 +61,6 @@ impl core::fmt::Display for TxError {
             Self::UnsupportedVersion(v) => write!(f, "unsupported transaction version {v}"),
             Self::WrongChain => f.write_str("transaction is for another chain"),
             Self::PolicyMismatch => f.write_str("signature policy mismatch"),
-            Self::SenderMismatch => f.write_str("sender is not the signing key's account"),
             Self::ExperimentalPolicy => f.write_str("experimental signature policy not allowed"),
             Self::ZeroAmount => f.write_str("zero amount"),
             Self::SelfReference => f.write_str("transaction refers to its own sender"),

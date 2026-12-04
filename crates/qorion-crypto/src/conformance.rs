@@ -273,6 +273,30 @@ pub fn ed25519_validity_rule<P: SignatureProvider + ?Sized>(p: &P) {
             "speccheck case {i}"
         );
     }
+    // Key registration uses the same rule (ADR-0011): `validate_public_key` rejects a
+    // small-order key (speccheck's A of cases 0/1) and a string that is not a curve point
+    // (y = 2 has no x on edwards25519), and accepts a mixed-order key (case 3).
+    let key = |h: &str| PublicKey::from_raw(AlgorithmId::Ed25519, hex(h)).unwrap();
+    assert!(
+        p.validate_public_key(&key(
+            "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa"
+        ))
+        .is_err(),
+        "small-order key accepted for registration"
+    );
+    assert!(
+        p.validate_public_key(&key(
+            "0200000000000000000000000000000000000000000000000000000000000000"
+        ))
+        .is_err(),
+        "non-point accepted for registration"
+    );
+    assert!(
+        p.validate_public_key(&key(
+            "cdb267ce40c5cd45306fa5d2f29731459387dbf9eb933b7bd5aed9a765b88d4d"
+        ))
+        .is_ok()
+    );
 }
 
 pub fn kem_algorithm<P: KemProvider + ?Sized>(p: &P, alg: AlgorithmId) {

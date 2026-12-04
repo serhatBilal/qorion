@@ -32,6 +32,6 @@ pub use error::CryptoError;
 pub use keys::{Ciphertext, PublicKey, SecretKey, SharedSecret, Signature};
 pub use policy::{
     PolicyPublicKey, PolicySecretKey, PolicySigner, SignatureEnvelope, SignaturePolicy,
-    sign_with_policy, verify_with_policy,
+    sign_with_policy, validate_policy_public_key, verify_with_policy,
 };
 pub use provider::{CryptoProvider, KemProvider, PreparedSigner, ProviderInfo, SignatureProvider};

@@ -1,0 +1,26 @@
+[package]
+name = "qorion-runtime"
+description = "QORION deterministic state transition (RFC-0003): genesis, transaction execution, block validation and production."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+qorion-block.workspace = true
+qorion-codec.workspace = true
+qorion-crypto.workspace = true
+qorion-hashing.workspace = true
+qorion-primitives.workspace = true
+qorion-state.workspace = true
+qorion-transaction.workspace = true
+
+[dev-dependencies]
+qorion-codec = { workspace = true, features = ["fuzzing"] }
+qorion-crypto-provider-rust.workspace = true
+qorion-crypto-provider-aws-lc.workspace = true
+
+[lints]
+workspace = true

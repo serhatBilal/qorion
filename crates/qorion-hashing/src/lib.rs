@@ -59,16 +59,25 @@ pub enum Domain {
     MerkleNode,
     /// Root of an empty Merkle tree.
     MerkleEmpty,
+    /// Block identifier: hash of a block header's encoding (RFC-0003).
+    BlockHeader,
+    /// One account's entry in the state commitment: `H(StateEntry, account id || account)`.
+    StateEntry,
+    /// The genesis configuration; its hash is the genesis block's `parent` field.
+    Genesis,
 }
 
 impl Domain {
     /// Every domain, for uniqueness tests.
-    pub const ALL: [Domain; 5] = [
+    pub const ALL: [Domain; 8] = [
         Self::TxId,
         Self::TxSigning,
         Self::MerkleLeaf,
         Self::MerkleNode,
         Self::MerkleEmpty,
+        Self::BlockHeader,
+        Self::StateEntry,
+        Self::Genesis,
     ];
 
     /// The ASCII domain string.
@@ -80,6 +89,9 @@ impl Domain {
             Self::MerkleLeaf => "QORION/merkle-leaf/v1",
             Self::MerkleNode => "QORION/merkle-node/v1",
             Self::MerkleEmpty => "QORION/merkle-empty/v1",
+            Self::BlockHeader => "QORION/block-header/v1",
+            Self::StateEntry => "QORION/state-entry/v1",
+            Self::Genesis => "QORION/genesis/v1",
         }
     }
 

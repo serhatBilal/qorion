@@ -1,6 +1,34 @@
 # Changelog
 
-## M1 (in progress, unreleased)
+## M2 (in progress, unreleased)
+
+### Fixed
+* **Second Ed25519 provider disagreement, on key validity**: AWS-LC's provider checked only
+  the length of an Ed25519 public key in `validate_public_key`, RustCrypto rejected non-points
+  and small-order keys, so CreateAccount/RotateKey validity would have differed between nodes.
+  Found while writing M2's registration rule; ADR-0011 amended, conformance test and the
+  `ed25519_agreement` fuzz target extended (mutation check: the fuzzer finds it in seconds).
+
+### Changed
+* Key authority (RFC-0003 §5): the key registered in state for the sender verifies its
+  transactions; RFC-0002's `sender == AccountId(K)` check and `TxError::SenderMismatch` are
+  removed, and `TransactionBody::sign` no longer requires the signer's key to match the sender.
+
+### Added
+* RFC-0003: block format, account state, genesis, deterministic state transition, key rotation.
+* `qorion-transaction`: `RotateKey` payload (tag `0x0003`).
+* `qorion-block`: block header and block v1, canonical encoding, block id, transaction root.
+* `qorion-state`: accounts, state root, copy-on-write overlay, canonical snapshot encoding.
+* `qorion-runtime`: chain parameters and genesis, `execute_tx`, `execute_block`/`apply_block`
+  (atomic), `build_block`; 12 scenario tests incl. cross-provider determinism, key rotation
+  Ed25519 → ML-DSA-65 and a randomized replay test; five runtime mutations all detected.
+* `qorion-crypto`: `validate_policy_public_key` (registration rule).
+* `qorion-hashing`: domains `block-header`, `state-entry`, `genesis`.
+* Protocol docs `block.md`, `state.md`; fuzz target `chain_objects` (block, genesis, state,
+  account canonicality); 5 min runs of `chain_objects` (1.72 M) and `signed_transaction` with
+  RotateKey seeds (2.21 M executions), no failure.
+
+## M1 (done, unreleased)
 
 ### Fixed
 * **Consensus split on Ed25519 edge cases** (EXP-002): AWS-LC accepted small-order public keys

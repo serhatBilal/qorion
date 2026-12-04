@@ -40,10 +40,20 @@ network, consensus or storage exists yet; their threat models are added with tho
 | secret remnants in memory | `Zeroizing` buffers; upstream `zeroize` features enabled for expanded keys | crypto crates |
 | implementation bugs | conformance suite on every provider; differential tests (same-seed keys, cross-verification, agreeing rejections, KEM interop) | tests |
 | transaction replay, cross-chain replay, downgrade, signature transplant | nonce, chain id, validity window, policy and sender in signed body, account id = key commitment | `qorion-transaction`, RFC-0002 |
+| unauthorised key change, use of a rotated-out key | RotateKey signed by the current key; state is the only key authority; nonce | `qorion-runtime`, RFC-0003 §5 |
+| invalid block partially applied, state divergence | atomic block execution (overlay), deterministic transition, state root in the header, cross-provider test | `qorion-runtime`, `qorion-state` |
+| consensus split on key registration | one registration rule (`validate_policy_public_key`, ADR-0011 amendment), conformance test, differential fuzzing | providers |
 | non-canonical encodings, length-field exhaustion | canonical codec, bounds before allocation, canonicality tests | `qorion-codec`, ADR-0010 |
 | vulnerable dependencies | `cargo audit`, `cargo deny` | `infrastructure/scripts/check.sh` |
 
 ## Known gaps (open)
+* **Migration window**: an account whose current algorithm is broken can be taken over by a
+  forged `RotateKey`; rotation protects only accounts that rotate before forgery is feasible.
+  Pre-rotation (KERI-style) or recovery is open research (RFC-0003 §5).
+* **State commitment scaling**: the state root is recomputed over all accounts per block
+  (O(n)); not measured; adequate only for small states.
+* **Provider coverage per chain**: a node's provider must support every policy the chain
+  allows (AWS-LC has no SLH-DSA); not yet enforced at start-up (no node yet).
 * **Side channels**: no constant-time verification of our code or of the providers. Upstream
   `ml-dsa` 0.1.2 lists recent constant-time fixes, which shows this is an active risk area.
 * **Ed25519 verification semantics**: one rule fixed by ADR-0011 after EXP-002 found the two

@@ -20,6 +20,7 @@ pub const MAX_POLICY_PUBLIC_KEY_BYTES: usize = 4_096;
 
 const TAG_TRANSFER: u16 = 0x0001;
 const TAG_CREATE_ACCOUNT: u16 = 0x0002;
+const TAG_ROTATE_KEY: u16 = 0x0003;
 // 0x0100..=0x01ff reserved for validator transactions (M4).
 
 /// What a transaction does.
@@ -38,6 +39,26 @@ pub enum Payload {
         /// The new account's policy public key.
         public_key: PolicyPublicKey,
     },
+    /// Replace the sender's registered key (and with it, possibly, its policy) by `new_key`.
+    /// The account id does not change (RFC-0003 §5); later transactions are verified with
+    /// `new_key`.
+    RotateKey {
+        /// The key that controls the account after this transaction.
+        new_key: PolicyPublicKey,
+    },
+}
+
+fn encode_policy_key(w: &mut Writer, tag: u16, pk: &PolicyPublicKey) -> Result<(), CodecError> {
+    w.u16(tag);
+    let bytes = pk
+        .encode()
+        .map_err(|_| CodecError::InvalidValue("policy public key"))?;
+    w.bytes(&bytes, MAX_POLICY_PUBLIC_KEY_BYTES)
+}
+
+fn decode_policy_key(r: &mut Reader<'_>) -> Result<PolicyPublicKey, CodecError> {
+    let bytes = r.bytes(MAX_POLICY_PUBLIC_KEY_BYTES)?;
+    PolicyPublicKey::decode(bytes).map_err(|_| CodecError::InvalidValue("policy public key"))
 }
 
 impl Encode for Payload {
@@ -49,12 +70,9 @@ impl Encode for Payload {
                 amount.encode(w)
             }
             Self::CreateAccount { public_key } => {
-                w.u16(TAG_CREATE_ACCOUNT);
-                let pk = public_key
-                    .encode()
-                    .map_err(|_| CodecError::InvalidValue("policy public key"))?;
-                w.bytes(&pk, MAX_POLICY_PUBLIC_KEY_BYTES)
+                encode_policy_key(w, TAG_CREATE_ACCOUNT, public_key)
             }
+            Self::RotateKey { new_key } => encode_policy_key(w, TAG_ROTATE_KEY, new_key),
         }
     }
 }
@@ -66,12 +84,12 @@ impl Decode for Payload {
                 recipient: AccountId::decode(r)?,
                 amount: Amount::decode(r)?,
             }),
-            TAG_CREATE_ACCOUNT => {
-                let bytes = r.bytes(MAX_POLICY_PUBLIC_KEY_BYTES)?;
-                let public_key = PolicyPublicKey::decode(bytes)
-                    .map_err(|_| CodecError::InvalidValue("policy public key"))?;
-                Ok(Self::CreateAccount { public_key })
-            }
+            TAG_CREATE_ACCOUNT => Ok(Self::CreateAccount {
+                public_key: decode_policy_key(r)?,
+            }),
+            TAG_ROTATE_KEY => Ok(Self::RotateKey {
+                new_key: decode_policy_key(r)?,
+            }),
             tag => Err(CodecError::UnknownTag {
                 what: "payload",
                 tag,
@@ -87,7 +105,8 @@ pub struct TransactionBody {
     pub version: u16,
     /// Chain the transaction is valid on.
     pub chain_id: ChainId,
-    /// Sending account (key commitment of the signing key).
+    /// Sending account. Its id is the key commitment of the key it was created with; the key
+    /// that signs is the one currently registered for it in state (RFC-0003 §5).
     pub sender: AccountId,
     /// The sender's signature policy.
     pub policy: SignaturePolicy,
@@ -169,17 +188,14 @@ impl TransactionBody {
         Ok(hash(Domain::TxId, &[&self.to_bytes()?]))
     }
 
-    /// Sign with `signer`, whose key must be the sender's.
+    /// Sign with `signer`, which must hold the key registered for the sender (not checked
+    /// here: only state knows it; a wrong key yields a transaction that fails verification).
     ///
     /// # Errors
-    /// [`TxError::PolicyMismatch`], [`TxError::SenderMismatch`]; signing failures.
+    /// [`TxError::PolicyMismatch`]; signing failures.
     pub fn sign(self, signer: &PolicySigner) -> Result<SignedTransaction, TxError> {
-        let pk = signer.public_key();
-        if pk.policy() != self.policy {
+        if signer.public_key().policy() != self.policy {
             return Err(TxError::PolicyMismatch);
-        }
-        if AccountId::of(pk) != self.sender {
-            return Err(TxError::SenderMismatch);
         }
         let envelope = signer.sign(&self.signing_message()?)?;
         Ok(SignedTransaction {

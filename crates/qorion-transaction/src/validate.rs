@@ -17,10 +17,13 @@ pub struct ValidationConfig {
 
 /// Validate everything that does not depend on chain state except the sender's key.
 ///
-/// `sender_key` is the policy public key registered for `tx.body.sender` (from state, M2).
-/// Checks, in order: version; chain id; policy agreement between body, envelope and key;
-/// sender = key commitment; experimental-policy rule; payload rules; signatures (strict AND
-/// over all components, via `verify_with_policy`). Returns the transaction id.
+/// `sender_key` **must** be the policy public key registered in state for `tx.body.sender`;
+/// it is the only authority on who may sign for an account. After a key rotation it is no
+/// longer the key the account id commits to (RFC-0003 §5), so it cannot be derived from the
+/// transaction. Checks, in order: version; chain id; policy agreement between body, envelope
+/// and key; experimental-policy rule; payload rules; signatures (strict AND over all
+/// components, via `verify_with_policy`, which also binds each signature to the key's
+/// commitment). Returns the transaction id.
 ///
 /// # Errors
 /// The first failing check as a [`TxError`].
@@ -40,9 +43,6 @@ pub fn verify_signed<P: SignatureProvider + ?Sized>(
     if sender_key.policy() != b.policy || tx.envelope.policy() != b.policy {
         return Err(TxError::PolicyMismatch);
     }
-    if AccountId::of(sender_key) != b.sender {
-        return Err(TxError::SenderMismatch);
-    }
     if b.policy.is_experimental() && !cfg.allow_experimental {
         return Err(TxError::ExperimentalPolicy);
     }
@@ -60,6 +60,14 @@ pub fn verify_signed<P: SignatureProvider + ?Sized>(
                 return Err(TxError::ExperimentalPolicy);
             }
             if AccountId::of(public_key) == b.sender {
+                return Err(TxError::SelfReference);
+            }
+        }
+        Payload::RotateKey { new_key } => {
+            if new_key.policy().is_experimental() && !cfg.allow_experimental {
+                return Err(TxError::ExperimentalPolicy);
+            }
+            if new_key == sender_key {
                 return Err(TxError::SelfReference);
             }
         }

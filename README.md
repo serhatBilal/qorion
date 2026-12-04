@@ -3,12 +3,13 @@
 Open-source, research-driven blockchain infrastructure built around post-quantum cryptography
 and cryptographic agility, written in Rust.
 
-> **Status: Milestone M1 in progress** (M0 foundations, EXP-001 and EXP-001b done). What exists:
-> an algorithm-independent post-quantum cryptography SDK with two providers and a
-> conformance/negative/differential test suite; the EXP-001 benchmark harness and its results
-> (`docs/experiments/EXP-001.md`); and, from M1, the canonical codec, protocol hashing, Merkle
-> trees and the version-1 transaction format with signing, validation and replay checks
-> (RFC-0002). **No block, state, node, network, consensus, token or testnet exists.**
+> **Status: Milestone M2 in progress** (M0 and M1 done). What exists: an
+> algorithm-independent post-quantum cryptography SDK with two providers, a
+> conformance/negative/differential test suite and third-party vectors; benchmark harnesses and
+> results (EXP-001, EXP-003); the canonical codec, protocol hashing, Merkle trees and the
+> version-1 transaction format (RFC-0002); and, from M2, the block format, account state and a
+> deterministic state transition with key rotation, as a library (RFC-0003).
+> **No node binary, storage, network, consensus, token or testnet exists.**
 > Nothing has been audited. QORION is not "quantum-proof"; it uses post-quantum
 > (quantum-resistant) algorithms standardised by NIST, implemented by third-party libraries.
 
@@ -42,7 +43,10 @@ crates/qorion-codec                  canonical binary encoding (ADR-0010)
 crates/qorion-hashing                domain-separated SHA3-256
 crates/qorion-merkle                 RFC 9162-shaped Merkle trees and inclusion proofs
 crates/qorion-primitives             chain id, account id, nonce, height, amount
-crates/qorion-transaction            transaction format v1 (RFC-0002)
+crates/qorion-transaction            transaction format v1 (RFC-0002), RotateKey (RFC-0003)
+crates/qorion-block                  block format v1 (RFC-0003)
+crates/qorion-state                  accounts, state root, overlay (RFC-0003)
+crates/qorion-runtime                genesis and the deterministic state transition (RFC-0003)
 experiments/EXP-001-signature-benchmark   signature benchmark harness (binary `exp001`)
 experiments/EXP-003-transaction-overhead  transaction/block overhead harness (binary `exp003`)
 experiments/bench-common             statistics, environment record, frequency monitoring
@@ -67,7 +71,7 @@ cargo run --release -p qorion-exp001 -- run --profile full --out results/EXP-001
 
 Architecture `docs/architecture/` · decisions `docs/adr/` · hybrid design
 `docs/rfc/RFC-0001-hybrid-signatures.md` · transaction format
-`docs/rfc/RFC-0002-transaction-format.md` · encodings and identifiers `docs/protocol/` · threat
+`docs/rfc/RFC-0002-transaction-format.md`, `docs/rfc/RFC-0003-block-state-transition.md` · encodings and identifiers `docs/protocol/` · threat
 model `docs/security/threat-model.md` · provider survey `docs/research/` · EXP-001
 `docs/experiments/EXP-001.md` · `CONTRIBUTING.md` · `SECURITY.md` · `CHANGELOG.md`.
 

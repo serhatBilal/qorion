@@ -1,7 +1,8 @@
 # System architecture
 
-Status: M1 in progress. The cryptography SDK, the EXP-001 harness and the M1 protocol crates
-(codec, hashing, Merkle, primitives, transaction) exist.
+Status: M2 in progress. The cryptography SDK, the EXP-001/EXP-003 harnesses, the M1 protocol
+crates (codec, hashing, Merkle, primitives, transaction) and the M2 state-machine crates
+(block, state, runtime) exist; storage, node and CLI do not yet.
 
 ## Products and boundaries
 
@@ -9,7 +10,7 @@ Status: M1 in progress. The cryptography SDK, the EXP-001 harness and the M1 pro
   depends on no blockchain crate. Exists now.
 * **Product A: QORION Blockchain** (all other crates and apps). Depends on the SDK only through
   the `qorion-crypto` traits and types, never on a concrete provider (the node binary chooses
-  the provider at start-up). M1 crates exist; no block, state or node yet.
+  the provider at start-up). M1 and the M2 state-machine crates exist; no node yet.
 
 Rules enforced by the dependency graph:
 1. `qorion-crypto` depends on no other QORION crate.
@@ -20,9 +21,12 @@ Rules enforced by the dependency graph:
    consensus must be testable as a pure state machine.
 5. Experiments may depend on anything; nothing depends on experiments.
 
-## Current dependency graph (M1)
+## Current dependency graph (M2, protocol crates)
 
 ```text
+qorion-runtime ── qorion-block, qorion-state, qorion-transaction, qorion-crypto
+qorion-state ──── qorion-transaction, qorion-merkle, qorion-hashing, qorion-primitives
+qorion-block ──── qorion-transaction, qorion-merkle, qorion-hashing, qorion-primitives
 qorion-transaction ── qorion-primitives ── qorion-codec, qorion-crypto
  ├── qorion-merkle ── qorion-hashing ── qorion-codec, sha3
  ├── qorion-hashing

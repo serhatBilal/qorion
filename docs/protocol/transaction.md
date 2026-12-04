@@ -1,6 +1,6 @@
 # Transaction format version 1
 
-Status: M1, normative summary of RFC-0002. Implementation: `crates/qorion-transaction`.
+Status: M1 (RotateKey and the key-authority rule: M2, RFC-0003), normative summary of RFC-0002. Implementation: `crates/qorion-transaction`.
 Encoding rules: `docs/protocol/codec.md`.
 
 ## Types (`qorion-primitives`)
@@ -8,7 +8,7 @@ Encoding rules: `docs/protocol/codec.md`.
 | type | encoding | meaning |
 |---|---|---|
 | `ChainId` | `u64` | network identifier |
-| `AccountId` | `[u8; 32]` | key commitment of the account's `PolicyPublicKey` (RFC-0001) |
+| `AccountId` | `[u8; 32]` | key commitment of the `PolicyPublicKey` the account was created with (RFC-0001); unchanged by key rotation |
 | `Nonce` | `u64` | per-account sequence number |
 | `Height` | `u64` | block height |
 | `Amount` | `u128` | integer amount; checked arithmetic |
@@ -26,6 +26,7 @@ TransactionBody   = version:u16 (= 0x0001)
 
 payload           = 0x0001 Transfer       | recipient:AccountId | amount:u128
                   | 0x0002 CreateAccount  | public_key: bytes(≤ 4096) = PolicyPublicKey encoding
+                  | 0x0003 RotateKey      | new_key: bytes(≤ 4096) = PolicyPublicKey encoding
                   (0x0100..0x01ff reserved for validator transactions, M4; others undefined)
 
 SignedTransaction = TransactionBody | envelope: bytes(≤ 40000) = SignatureEnvelope encoding
@@ -43,20 +44,24 @@ Merkle leaf     = H(merkle-leaf, SignedTransaction encoding)
 
 ## Validation
 
-Stateless, given the sender's registered `PolicyPublicKey` `K` (`verify_signed`):
+Stateless, given `K` = the `PolicyPublicKey` registered **in state** for `sender`
+(`verify_signed`; state is the only authority, since after a rotation `K` is not the key
+`sender` commits to):
 1. `version == 1` (other versions do not decode);
 2. `chain_id ==` the node's chain id;
 3. `policy == K.policy == envelope.policy`;
-4. `sender == AccountId(K)`;
-5. experimental policies only where the chain allows them (sender and created keys);
-6. Transfer: `amount > 0`, `recipient != sender`; CreateAccount: `AccountId(public_key) != sender`;
-7. `verify_with_policy(policy, K, signing message, envelope)` (strict AND).
+4. experimental policies only where the chain allows them (sender, created and rotated-to keys);
+5. Transfer: `amount > 0`, `recipient != sender`; CreateAccount: `AccountId(public_key) != sender`;
+   RotateKey: `new_key != K`;
+6. `verify_with_policy(policy, K, signing message, envelope)` (strict AND; each component
+   signature is bound to `K`'s commitment).
 
 Stateful (`check_context`), at inclusion height `h` with the sender's next nonce `n`:
-`nonce == n` and `h <= valid_until`. Inclusion advances the sender's nonce (M2).
+`nonce == n` and `h <= valid_until`. Inclusion advances the sender's nonce.
 
-Not defined in version 1 (M2): balances and their checks, account existence, fees, the
-maximum validity window, what CreateAccount does if the account exists.
+Execution (balances, account existence, key registration, rotation) is defined by the state
+transition, `docs/protocol/state.md` (RFC-0003). Still undefined: fees, the maximum validity
+window.
 
 ## Sizes (bytes, tested)
 

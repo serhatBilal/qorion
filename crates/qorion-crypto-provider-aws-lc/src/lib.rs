@@ -32,17 +32,15 @@ use zeroize::Zeroizing;
 /// `ed25519-dalek`'s `verify_strict` applies, so both providers accept the same signatures
 /// (EXP-002). The checks use `curve25519-dalek`; nothing is implemented here.
 fn ed25519_point_rule(a: &[u8], sig: &[u8]) -> Result<(), CryptoError> {
-    let point = |b: Option<&[u8]>| -> Result<(), CryptoError> {
-        let bytes: [u8; 32] = b
-            .and_then(|x| x.try_into().ok())
-            .ok_or(CryptoError::VerificationFailed)?;
-        match CompressedEdwardsY(bytes).decompress() {
-            Some(p) if !p.is_small_order() => Ok(()),
-            _ => Err(CryptoError::VerificationFailed),
-        }
-    };
-    point(Some(a))?;
-    point(sig.get(..32))
+    ed25519_full_order_point(Some(a)).ok_or(CryptoError::VerificationFailed)?;
+    ed25519_full_order_point(sig.get(..32)).ok_or(CryptoError::VerificationFailed)
+}
+
+/// `Some(())` iff `b` is 32 bytes that decompress to a point that is not of small order.
+fn ed25519_full_order_point(b: Option<&[u8]>) -> Option<()> {
+    let bytes: [u8; 32] = b?.try_into().ok()?;
+    let p = CompressedEdwardsY(bytes).decompress()?;
+    (!p.is_small_order()).then_some(())
 }
 
 const SIGNATURE_ALGORITHMS: &[AlgorithmId] = &[AlgorithmId::Ed25519, AlgorithmId::MlDsa65];
@@ -131,6 +129,11 @@ impl SignatureProvider for AwsLcProvider {
 
     fn validate_public_key(&self, pk: &PublicKey) -> Result<(), CryptoError> {
         require_signature(self, pk.algorithm())?;
+        if pk.algorithm() == AlgorithmId::Ed25519 {
+            // registration uses the verification rule (ADR-0011): AWS-LC alone checks only
+            // the length of an Ed25519 key
+            ed25519_full_order_point(Some(pk.as_bytes())).ok_or(CryptoError::InvalidKey)?;
+        }
         parse(pk).map(|_| ())
     }
 

@@ -25,6 +25,10 @@ changes the account. Key rotation and policy migration (e.g. Ed25519 → hybrid)
 explicit mechanism in M2 (e.g. a rotation transaction mapping an id to a new key), so that
 migrating to post-quantum keys does not require moving to a new identity; the choice is open.
 
+*Update (RFC-0003 §5):* chosen: `RotateKey` with a stable id. The account id is the commitment
+to the key the account was created with; the key registered in state is the only authority, and
+the check `sender == AccountId(K)` below no longer applies.
+
 The verifier obtains the sender's `PolicyPublicKey` from state (registered by CreateAccount or
 genesis), not from the transaction. Steady-state transactions therefore carry only the
 envelope; the public key (up to 2 005 bytes) is paid once, in CreateAccount.
@@ -75,7 +79,7 @@ signatures it contains.
 | delayed inclusion of an old pending transaction | `valid_until` | same test |
 | field modification | every body byte is in the signed message | `every_body_field_is_signed` |
 | moving a signature to another transaction | signature over the full body | `signatures_do_not_move_between_transactions_or_accounts` |
-| using another account's key / re-signing someone's body | `sender == AccountId(K)`; `K` from state | same test |
+| using another account's key / re-signing someone's body | `K` from state by `sender` (RFC-0003); each signature bound to `K`'s commitment | same test |
 | downgrade (hybrid account, Ed25519-only forgery) | policy in body = registered policy; account id commits to the policy | `policy_downgrade_fails` |
 | component stripping | envelope component count fixed by policy (RFC-0001) | same test |
 | type confusion (transfer read as account creation) | explicit payload tag in the signed body | encoding tests |
@@ -95,7 +99,8 @@ transfer. EXP-003 measures the effect on block sizes and validation throughput.
 
 ## 7. Open questions
 
-* Key rotation and policy migration without changing account identity (M2).
+* ~~Key rotation and policy migration without changing account identity (M2).~~ Settled by
+  RFC-0003 §5 (RotateKey, stable id, state as key authority; `sender == AccountId(K)` removed).
 * Fees / resource pricing before any public network.
 * Maximum `valid_until - height` window (mempool bounds).
 * Whether CreateAccount needs a sponsor or proof of possession under a fee model.

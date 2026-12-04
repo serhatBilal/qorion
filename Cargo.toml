@@ -11,6 +11,9 @@ members = [
     "crates/qorion-merkle",
     "crates/qorion-primitives",
     "crates/qorion-transaction",
+    "crates/qorion-state",
+    "crates/qorion-block",
+    "crates/qorion-runtime",
     "crates/qorion-crypto-provider-rust",
     "crates/qorion-crypto-provider-aws-lc",
     "experiments/bench-common",
@@ -33,6 +36,9 @@ qorion-hashing = { path = "crates/qorion-hashing" }
 qorion-merkle = { path = "crates/qorion-merkle" }
 qorion-primitives = { path = "crates/qorion-primitives" }
 qorion-transaction = { path = "crates/qorion-transaction" }
+qorion-state = { path = "crates/qorion-state" }
+qorion-block = { path = "crates/qorion-block" }
+qorion-runtime = { path = "crates/qorion-runtime" }
 qorion-crypto-provider-rust = { path = "crates/qorion-crypto-provider-rust" }
 qorion-crypto-provider-aws-lc = { path = "crates/qorion-crypto-provider-aws-lc" }
 
