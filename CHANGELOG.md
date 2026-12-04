@@ -1,5 +1,20 @@
 # Changelog
 
+## M0.2: EXP-001b repeatability (unreleased)
+
+### Added
+* Harness: CPU frequency / temperature / thermal-throttle monitoring per worker;
+  `--require-fixed-frequency`; `exp001 compare` (between-run variation); `exp001 sigvar`
+  (verification cost over distinct signatures and keys).
+* `infrastructure/scripts/cpufreq-pin.sh` (pin / restore / status; root, not persistent).
+* `results/EXP-001b/2026-12-04`: three full runs at 2.6 GHz, signature- and layout-variation data.
+
+### Findings
+* Between-run CV of medians: 0.19 % median at a fixed frequency; zero thermal throttling.
+* SLH-DSA verification cost varies 8.5–9.9 % between signatures; RustCrypto Ed25519
+  verification varies up to 21 % between processes with ASLR, 1.2 % without.
+* EXP-001's open +93 µs SLH-DSA-192f policy-vs-raw difference is explained (per-signature cost).
+
 ## M0.1: EXP-001 first full run (unreleased)
 
 ### Added

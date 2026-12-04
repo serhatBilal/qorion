@@ -1,0 +1,11 @@
+{
+  "provider": "aws-lc",
+  "algorithm": "ML-DSA-65",
+  "signatures": 1000,
+  "reps": 51,
+  "sig_median_min": 66773,
+  "sig_median_p50": 67233,
+  "sig_median_max": 68787,
+  "across_signatures_rel_range": 0.029955527791411956,
+  "within_signature_rel_iqr": 0.0011155568115898916
+}

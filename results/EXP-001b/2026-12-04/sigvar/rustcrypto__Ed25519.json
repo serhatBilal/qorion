@@ -1,0 +1,11 @@
+{
+  "provider": "rustcrypto",
+  "algorithm": "Ed25519",
+  "signatures": 1000,
+  "reps": 101,
+  "sig_median_min": 60159,
+  "sig_median_p50": 60443,
+  "sig_median_max": 62401,
+  "across_signatures_rel_range": 0.037092798173485764,
+  "within_signature_rel_iqr": 0.0020183971940970153
+}

@@ -1,0 +1,11 @@
+{
+  "provider": "rustcrypto",
+  "algorithm": "ML-DSA-65",
+  "signatures": 1000,
+  "reps": 51,
+  "sig_median_min": 362110,
+  "sig_median_p50": 368099,
+  "sig_median_max": 371854,
+  "across_signatures_rel_range": 0.026471139557564676,
+  "within_signature_rel_iqr": 0.008748414502649512
+}

@@ -1,0 +1,11 @@
+{
+  "provider": "aws-lc",
+  "algorithm": "Ed25519",
+  "signatures": 1000,
+  "reps": 101,
+  "sig_median_min": 54740,
+  "sig_median_p50": 54799,
+  "sig_median_max": 55853,
+  "across_signatures_rel_range": 0.02031058960929944,
+  "within_signature_rel_iqr": 0.0020812034467650067
+}

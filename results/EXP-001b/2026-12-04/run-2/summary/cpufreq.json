@@ -1,0 +1,92 @@
+[
+  {
+    "job": "none__baseline",
+    "samples": 1,
+    "busy_khz_median": 2601492,
+    "busy_khz_p1": 2601492,
+    "busy_khz_max": 2601492,
+    "temp_c_max": 50.0,
+    "core_throttle_events": 0,
+    "package_throttle_events": 0
+  },
+  {
+    "job": "rustcrypto__Ed25519",
+    "samples": 159,
+    "busy_khz_median": 2600017,
+    "busy_khz_p1": 2600000,
+    "busy_khz_max": 2602965,
+    "temp_c_max": 62.0,
+    "core_throttle_events": 0,
+    "package_throttle_events": 0
+  },
+  {
+    "job": "rustcrypto__ML-DSA-65",
+    "samples": 1764,
+    "busy_khz_median": 2600144,
+    "busy_khz_p1": 2600000,
+    "busy_khz_max": 2607198,
+    "temp_c_max": 57.0,
+    "core_throttle_events": 0,
+    "package_throttle_events": 0
+  },
+  {
+    "job": "rustcrypto__SLH-DSA-SHA2-192s",
+    "samples": 15156,
+    "busy_khz_median": 2600099,
+    "busy_khz_p1": 2600000,
+    "busy_khz_max": 2631659,
+    "temp_c_max": 55.0,
+    "core_throttle_events": 0,
+    "package_throttle_events": 0
+  },
+  {
+    "job": "rustcrypto__SLH-DSA-SHA2-192f",
+    "samples": 3679,
+    "busy_khz_median": 2600003,
+    "busy_khz_p1": 2600000,
+    "busy_khz_max": 2607831,
+    "temp_c_max": 55.0,
+    "core_throttle_events": 0,
+    "package_throttle_events": 0
+  },
+  {
+    "job": "rustcrypto__Ed25519_ML-DSA-65",
+    "samples": 1037,
+    "busy_khz_median": 2600001,
+    "busy_khz_p1": 2600000,
+    "busy_khz_max": 2607363,
+    "temp_c_max": 57.0,
+    "core_throttle_events": 0,
+    "package_throttle_events": 0
+  },
+  {
+    "job": "aws-lc__Ed25519",
+    "samples": 140,
+    "busy_khz_median": 2600024,
+    "busy_khz_p1": 2600000,
+    "busy_khz_max": 2605801,
+    "temp_c_max": 58.0,
+    "core_throttle_events": 0,
+    "package_throttle_events": 0
+  },
+  {
+    "job": "aws-lc__ML-DSA-65",
+    "samples": 336,
+    "busy_khz_median": 2600094,
+    "busy_khz_p1": 2600000,
+    "busy_khz_max": 2605225,
+    "temp_c_max": 60.0,
+    "core_throttle_events": 0,
+    "package_throttle_events": 0
+  },
+  {
+    "job": "aws-lc__Ed25519_ML-DSA-65",
+    "samples": 251,
+    "busy_khz_median": 2600029,
+    "busy_khz_p1": 2600000,
+    "busy_khz_max": 2603608,
+    "temp_c_max": 59.0,
+    "core_throttle_events": 0,
+    "package_throttle_events": 0
+  }
+]

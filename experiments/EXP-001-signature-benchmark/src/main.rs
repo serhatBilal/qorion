@@ -5,7 +5,7 @@
 //! exp001 worker --provider rustcrypto|aws-lc --scheme <policy> --profile P --out DIR
 //! exp001 report --in DIR
 //! exp001 compare --out DIR RUN_DIR RUN_DIR [...]
-//! exp001 sigvar  --provider P --algorithm A --sigs N --reps R --out DIR
+//! exp001 sigvar  --provider P --algorithm A [--keys K] --sigs N --reps R --out DIR
 //! ```
 //!
 //! `run` records the environment, then starts one `worker` process per (provider, scheme) and
@@ -195,8 +195,13 @@ fn cmd_sigvar(args: &Args) -> Result<(), String> {
             .map_err(|e| format!("{k}: {e}"))
     };
     let (sigs, reps) = (num("--sigs")?, num("--reps")?);
-    if sigs == 0 || reps == 0 {
-        return Err("--sigs and --reps must be positive".into());
+    let keys = if args.get("--keys").is_some() {
+        num("--keys")?
+    } else {
+        1
+    };
+    if sigs == 0 || reps == 0 || keys == 0 {
+        return Err("--keys, --sigs and --reps must be positive".into());
     }
     let out = PathBuf::from(args.get("--out").ok_or("--out required")?);
     std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
@@ -204,6 +209,7 @@ fn cmd_sigvar(args: &Args) -> Result<(), String> {
     let r = sigvar::run(
         prov.as_ref(),
         alg,
+        keys,
         sigs,
         reps,
         &out.join(format!("{stem}.csv")),

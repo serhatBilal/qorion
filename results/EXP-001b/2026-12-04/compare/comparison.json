@@ -1,0 +1,2546 @@
+{
+  "latency": [
+    {
+      "cv": 0.0,
+      "layer": "policy",
+      "mean": 322.0,
+      "op": "component_message",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.0,
+      "scheme": "Ed25519",
+      "values": [
+        322.0,
+        322.0,
+        322.0
+      ]
+    },
+    {
+      "cv": 0.0017566438210637701,
+      "layer": "policy",
+      "mean": 328.6666666666667,
+      "op": "component_message",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.0030425963488843813,
+      "scheme": "Ed25519",
+      "values": [
+        329.0,
+        329.0,
+        328.0
+      ]
+    },
+    {
+      "cv": 0.006928203230275509,
+      "layer": "policy",
+      "mean": 250.0,
+      "op": "component_message",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.012,
+      "scheme": "Ed25519",
+      "values": [
+        249.0,
+        249.0,
+        252.0
+      ]
+    },
+    {
+      "cv": 0.009820572124494066,
+      "layer": "policy",
+      "mean": 829.3333333333334,
+      "op": "component_message",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.018086816720257234,
+      "scheme": "Ed25519",
+      "values": [
+        835.0,
+        833.0,
+        820.0
+      ]
+    },
+    {
+      "cv": 0.009612050502175819,
+      "layer": "policy",
+      "mean": 21077.0,
+      "op": "keygen",
+      "payload_bytes": 0,
+      "provider": "aws-lc",
+      "rel_range": 0.018124021445177208,
+      "scheme": "Ed25519",
+      "values": [
+        20999.0,
+        20925.0,
+        21307.0
+      ]
+    },
+    {
+      "cv": 0.0005969532815909184,
+      "layer": "policy",
+      "mean": 11402.666666666666,
+      "op": "prepare",
+      "payload_bytes": 0,
+      "provider": "aws-lc",
+      "rel_range": 0.001140084190832554,
+      "scheme": "Ed25519",
+      "values": [
+        11408.0,
+        11395.0,
+        11405.0
+      ]
+    },
+    {
+      "cv": 0.0003224276162098287,
+      "layer": "policy",
+      "mean": 13519.0,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.0005917597455433095,
+      "scheme": "Ed25519",
+      "values": [
+        13517.0,
+        13516.0,
+        13524.0
+      ]
+    },
+    {
+      "cv": 0.0010381240018321263,
+      "layer": "policy",
+      "mean": 17971.833333333332,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.0020031345345958027,
+      "scheme": "Ed25519",
+      "values": [
+        17987.0,
+        17977.5,
+        17951.0
+      ]
+    },
+    {
+      "cv": 0.00043493154728933977,
+      "layer": "policy",
+      "mean": 32216.333333333332,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.0008691243572101109,
+      "scheme": "Ed25519",
+      "values": [
+        32217.0,
+        32230.0,
+        32202.0
+      ]
+    },
+    {
+      "cv": 0.0016285343639392152,
+      "layer": "policy",
+      "mean": 89828.33333333333,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.002905542052433345,
+      "scheme": "Ed25519",
+      "values": [
+        89736.0,
+        89752.0,
+        89997.0
+      ]
+    },
+    {
+      "cv": 0.00011513864637267974,
+      "layer": "policy",
+      "mean": 53067.333333333336,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.00022612781246466752,
+      "scheme": "Ed25519",
+      "values": [
+        53074.0,
+        53062.0,
+        53066.0
+      ]
+    },
+    {
+      "cv": 0.00033443647592357504,
+      "layer": "policy",
+      "mean": 55323.666666666664,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.0005964897482090245,
+      "scheme": "Ed25519",
+      "values": [
+        55345.0,
+        55312.0,
+        55314.0
+      ]
+    },
+    {
+      "cv": 0.0005765376691713821,
+      "layer": "policy",
+      "mean": 62538.0,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.0011193194537721066,
+      "scheme": "Ed25519",
+      "values": [
+        62578.0,
+        62508.0,
+        62528.0
+      ]
+    },
+    {
+      "cv": 0.0031464815570135135,
+      "layer": "policy",
+      "mean": 91754.0,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.005591036903023302,
+      "scheme": "Ed25519",
+      "values": [
+        92087.0,
+        91574.0,
+        91601.0
+      ]
+    },
+    {
+      "cv": 0.0003436840847150398,
+      "layer": "raw",
+      "mean": 13120.333333333334,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.0006859581819567592,
+      "scheme": "Ed25519",
+      "values": [
+        13120.0,
+        13116.0,
+        13125.0
+      ]
+    },
+    {
+      "cv": 0.0008010409562117596,
+      "layer": "raw",
+      "mean": 17298.0,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.001387443635102324,
+      "scheme": "Ed25519",
+      "values": [
+        17306.0,
+        17306.0,
+        17282.0
+      ]
+    },
+    {
+      "cv": 0.0008574620009804889,
+      "layer": "raw",
+      "mean": 31553.0,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.00171140620543213,
+      "scheme": "Ed25519",
+      "values": [
+        31551.0,
+        31581.0,
+        31527.0
+      ]
+    },
+    {
+      "cv": 0.002013739735872705,
+      "layer": "raw",
+      "mean": 88316.0,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.003600706553738847,
+      "scheme": "Ed25519",
+      "values": [
+        88203.0,
+        88521.0,
+        88224.0
+      ]
+    },
+    {
+      "cv": 0.0005135786609005685,
+      "layer": "raw",
+      "mean": 52692.333333333336,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.0010058389265990625,
+      "scheme": "Ed25519",
+      "values": [
+        52669.0,
+        52722.0,
+        52686.0
+      ]
+    },
+    {
+      "cv": 0.0001934488862663541,
+      "layer": "raw",
+      "mean": 54788.333333333336,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.0003832932801995558,
+      "scheme": "Ed25519",
+      "values": [
+        54790.0,
+        54798.0,
+        54777.0
+      ]
+    },
+    {
+      "cv": 0.0004608857023044403,
+      "layer": "raw",
+      "mean": 61866.0,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.0009213461351954223,
+      "scheme": "Ed25519",
+      "values": [
+        61837.0,
+        61894.0,
+        61867.0
+      ]
+    },
+    {
+      "cv": 0.000239165214569319,
+      "layer": "raw",
+      "mean": 90195.33333333333,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.00044348192441589736,
+      "scheme": "Ed25519",
+      "values": [
+        90180.0,
+        90186.0,
+        90220.0
+      ]
+    },
+    {
+      "cv": 0.0027846476005930505,
+      "layer": "policy",
+      "mean": 207.33333333333334,
+      "op": "component_message",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.004823151125401929,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        208.0,
+        207.0,
+        207.0
+      ]
+    },
+    {
+      "cv": 0.0,
+      "layer": "policy",
+      "mean": 329.0,
+      "op": "component_message",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.0,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        329.0,
+        329.0,
+        329.0
+      ]
+    },
+    {
+      "cv": 0.00484928644968872,
+      "layer": "policy",
+      "mean": 472.5,
+      "op": "component_message",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.009523809523809525,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        474.5,
+        470.0,
+        473.0
+      ]
+    },
+    {
+      "cv": 0.02156602036565358,
+      "layer": "policy",
+      "mean": 791.0,
+      "op": "component_message",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.041719342604298354,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        772.0,
+        805.0,
+        796.0
+      ]
+    },
+    {
+      "cv": 0.006254941858081695,
+      "layer": "policy",
+      "mean": 113402.0,
+      "op": "keygen",
+      "payload_bytes": 0,
+      "provider": "aws-lc",
+      "rel_range": 0.011878097388053122,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        113145.0,
+        114204.0,
+        112857.0
+      ]
+    },
+    {
+      "cv": 0.007311467578774504,
+      "layer": "policy",
+      "mean": 84435.33333333333,
+      "op": "prepare",
+      "payload_bytes": 0,
+      "provider": "aws-lc",
+      "rel_range": 0.012826383899315454,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        84065.0,
+        85148.0,
+        84093.0
+      ]
+    },
+    {
+      "cv": 0.0016098580376073114,
+      "layer": "policy",
+      "mean": 202269.33333333334,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.0031814016954291964,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        201976.5,
+        202620.0,
+        202211.5
+      ]
+    },
+    {
+      "cv": 0.009523938072454878,
+      "layer": "policy",
+      "mean": 210127.66666666666,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.01858869925109021,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        210632.0,
+        211828.5,
+        207922.5
+      ]
+    },
+    {
+      "cv": 0.005967213666835391,
+      "layer": "policy",
+      "mean": 235941.83333333334,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.011763492555721714,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        234417.0,
+        236216.0,
+        237192.5
+      ]
+    },
+    {
+      "cv": 0.002366084890025715,
+      "layer": "policy",
+      "mean": 338602.3333333333,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.004604221077429079,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        337716.0,
+        338816.0,
+        339275.0
+      ]
+    },
+    {
+      "cv": 0.005717680817431208,
+      "layer": "policy",
+      "mean": 117767.33333333333,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.010529235611459884,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        117464.0,
+        118539.0,
+        117299.0
+      ]
+    },
+    {
+      "cv": 0.00500094309726743,
+      "layer": "policy",
+      "mean": 123601.33333333333,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.009765266825600588,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        123447.0,
+        124282.0,
+        123075.0
+      ]
+    },
+    {
+      "cv": 0.004798100927862083,
+      "layer": "policy",
+      "mean": 142943.0,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.009171487935750613,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        142710.0,
+        143715.0,
+        142404.0
+      ]
+    },
+    {
+      "cv": 0.002749761174731689,
+      "layer": "policy",
+      "mean": 217294.66666666666,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.0051174748881702885,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        217042.0,
+        217977.0,
+        216865.0
+      ]
+    },
+    {
+      "cv": 0.0018426072420945506,
+      "layer": "policy",
+      "mean": 313.3333333333333,
+      "op": "component_message",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.003191489361702128,
+      "scheme": "ML-DSA-65",
+      "values": [
+        313.0,
+        314.0,
+        313.0
+      ]
+    },
+    {
+      "cv": 0.0033117606263267257,
+      "layer": "policy",
+      "mean": 348.6666666666667,
+      "op": "component_message",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.005736137667304015,
+      "scheme": "ML-DSA-65",
+      "values": [
+        348.0,
+        350.0,
+        348.0
+      ]
+    },
+    {
+      "cv": 0.0035008217684918564,
+      "layer": "policy",
+      "mean": 436.3333333333333,
+      "op": "component_message",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.006875477463712758,
+      "scheme": "ML-DSA-65",
+      "values": [
+        438.0,
+        435.0,
+        436.0
+      ]
+    },
+    {
+      "cv": 0.018214317093536186,
+      "layer": "policy",
+      "mean": 829.0,
+      "op": "component_message",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.03618817852834741,
+      "scheme": "ML-DSA-65",
+      "values": [
+        843.0,
+        813.0,
+        831.0
+      ]
+    },
+    {
+      "cv": 0.003752115736541989,
+      "layer": "policy",
+      "mean": 92154.66666666667,
+      "op": "keygen",
+      "payload_bytes": 0,
+      "provider": "aws-lc",
+      "rel_range": 0.007378899241854274,
+      "scheme": "ML-DSA-65",
+      "values": [
+        92082.0,
+        91851.0,
+        92531.0
+      ]
+    },
+    {
+      "cv": 0.0012637366547647213,
+      "layer": "policy",
+      "mean": 72413.33333333333,
+      "op": "prepare",
+      "payload_bytes": 0,
+      "provider": "aws-lc",
+      "rel_range": 0.0025271589025962072,
+      "scheme": "ML-DSA-65",
+      "values": [
+        72504.0,
+        72321.0,
+        72415.0
+      ]
+    },
+    {
+      "cv": 0.013377529870057085,
+      "layer": "policy",
+      "mean": 184966.83333333334,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.025801923047465265,
+      "scheme": "ML-DSA-65",
+      "values": [
+        187731.0,
+        182958.5,
+        184211.0
+      ]
+    },
+    {
+      "cv": 0.002664803677259014,
+      "layer": "policy",
+      "mean": 190459.16666666666,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.004945942043570144,
+      "scheme": "ML-DSA-65",
+      "values": [
+        190677.5,
+        189879.0,
+        190821.0
+      ]
+    },
+    {
+      "cv": 0.005136661006416525,
+      "layer": "policy",
+      "mean": 201913.33333333334,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.01021973123782481,
+      "scheme": "ML-DSA-65",
+      "values": [
+        202884.0,
+        202035.5,
+        200820.5
+      ]
+    },
+    {
+      "cv": 0.004428595832024379,
+      "layer": "policy",
+      "mean": 248389.5,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.008857057162239144,
+      "scheme": "ML-DSA-65",
+      "values": [
+        249486.0,
+        247286.0,
+        248396.5
+      ]
+    },
+    {
+      "cv": 0.00031343460997821526,
+      "layer": "policy",
+      "mean": 64048.0,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.0005776917312015988,
+      "scheme": "ML-DSA-65",
+      "values": [
+        64071.0,
+        64039.0,
+        64034.0
+      ]
+    },
+    {
+      "cv": 0.0011259791506272644,
+      "layer": "policy",
+      "mean": 67644.66666666667,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.0020696384046044523,
+      "scheme": "ML-DSA-65",
+      "values": [
+        67592.0,
+        67610.0,
+        67732.0
+      ]
+    },
+    {
+      "cv": 0.0036644992883980913,
+      "layer": "policy",
+      "mean": 79204.0,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.006451694358870764,
+      "scheme": "ML-DSA-65",
+      "values": [
+        79363.0,
+        78869.0,
+        79380.0
+      ]
+    },
+    {
+      "cv": 0.00020559410464720236,
+      "layer": "policy",
+      "mean": 124799.33333333333,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.00040064316582887733,
+      "scheme": "ML-DSA-65",
+      "values": [
+        124821.0,
+        124771.0,
+        124806.0
+      ]
+    },
+    {
+      "cv": 0.01659705511184488,
+      "layer": "raw",
+      "mean": 185042.5,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.03294918734885229,
+      "scheme": "ML-DSA-65",
+      "values": [
+        188306.0,
+        184612.5,
+        182209.0
+      ]
+    },
+    {
+      "cv": 0.005400845868022156,
+      "layer": "raw",
+      "mean": 189218.0,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.01013381390776776,
+      "scheme": "ML-DSA-65",
+      "values": [
+        190381.0,
+        188463.5,
+        188809.5
+      ]
+    },
+    {
+      "cv": 0.0029261693432517987,
+      "layer": "raw",
+      "mean": 201342.33333333334,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.005843281840050196,
+      "scheme": "ML-DSA-65",
+      "values": [
+        201304.5,
+        200773.0,
+        201949.5
+      ]
+    },
+    {
+      "cv": 0.00396722790795735,
+      "layer": "raw",
+      "mean": 245585.0,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.007787527739886393,
+      "scheme": "ML-DSA-65",
+      "values": [
+        245369.5,
+        246649.0,
+        244736.5
+      ]
+    },
+    {
+      "cv": 0.0013098506385198598,
+      "layer": "raw",
+      "mean": 63710.0,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "aws-lc",
+      "rel_range": 0.002605556427562392,
+      "scheme": "ML-DSA-65",
+      "values": [
+        63622.0,
+        63720.0,
+        63788.0
+      ]
+    },
+    {
+      "cv": 0.0009742479271054282,
+      "layer": "raw",
+      "mean": 67263.33333333333,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.001694831260221022,
+      "scheme": "ML-DSA-65",
+      "values": [
+        67226.0,
+        67225.0,
+        67339.0
+      ]
+    },
+    {
+      "cv": 0.00045063742716874107,
+      "layer": "raw",
+      "mean": 78152.33333333333,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "aws-lc",
+      "rel_range": 0.0008317090127400761,
+      "scheme": "ML-DSA-65",
+      "values": [
+        78112.0,
+        78177.0,
+        78168.0
+      ]
+    },
+    {
+      "cv": 0.0006299354433024951,
+      "layer": "raw",
+      "mean": 123029.33333333333,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "aws-lc",
+      "rel_range": 0.001243605860932894,
+      "scheme": "ML-DSA-65",
+      "values": [
+        123015.0,
+        122960.0,
+        123113.0
+      ]
+    },
+    {
+      "cv": 0.0017166013950137538,
+      "layer": "policy",
+      "mean": 336.3333333333333,
+      "op": "component_message",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.0029732408325074335,
+      "scheme": "Ed25519",
+      "values": [
+        336.0,
+        337.0,
+        336.0
+      ]
+    },
+    {
+      "cv": 0.0067658234670659265,
+      "layer": "policy",
+      "mean": 341.3333333333333,
+      "op": "component_message",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.01171875,
+      "scheme": "Ed25519",
+      "values": [
+        344.0,
+        340.0,
+        340.0
+      ]
+    },
+    {
+      "cv": 0.004910136945624032,
+      "layer": "policy",
+      "mean": 470.3333333333333,
+      "op": "component_message",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.008504606661941886,
+      "scheme": "Ed25519",
+      "values": [
+        473.0,
+        469.0,
+        469.0
+      ]
+    },
+    {
+      "cv": 0.020004991843202986,
+      "layer": "policy",
+      "mean": 665.6666666666666,
+      "op": "component_message",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.03605408112168253,
+      "scheme": "Ed25519",
+      "values": [
+        657.0,
+        681.0,
+        659.0
+      ]
+    },
+    {
+      "cv": 0.0038245939167489214,
+      "layer": "policy",
+      "mean": 26563.333333333332,
+      "op": "keygen",
+      "payload_bytes": 0,
+      "provider": "rustcrypto",
+      "rel_range": 0.007604467310829465,
+      "scheme": "Ed25519",
+      "values": [
+        26576.0,
+        26456.0,
+        26658.0
+      ]
+    },
+    {
+      "cv": 0.004012279111893096,
+      "layer": "policy",
+      "mean": 24894.5,
+      "op": "prepare",
+      "payload_bytes": 0,
+      "provider": "rustcrypto",
+      "rel_range": 0.007551868886701882,
+      "scheme": "Ed25519",
+      "values": [
+        25008.0,
+        24855.5,
+        24820.0
+      ]
+    },
+    {
+      "cv": 0.002007107297537812,
+      "layer": "policy",
+      "mean": 27132.166666666668,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.003925230200315738,
+      "scheme": "Ed25519",
+      "values": [
+        27192.0,
+        27119.0,
+        27085.5
+      ]
+    },
+    {
+      "cv": 0.002930237335677124,
+      "layer": "policy",
+      "mean": 32291.0,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.005729150537301415,
+      "scheme": "Ed25519",
+      "values": [
+        32395.0,
+        32268.0,
+        32210.0
+      ]
+    },
+    {
+      "cv": 0.0032494781085962037,
+      "layer": "policy",
+      "mean": 47884.833333333336,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.006452982677187279,
+      "scheme": "Ed25519",
+      "values": [
+        48050.0,
+        47863.5,
+        47741.0
+      ]
+    },
+    {
+      "cv": 0.0005743906572466036,
+      "layer": "policy",
+      "mean": 110182.33333333333,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.0011254072794489136,
+      "scheme": "Ed25519",
+      "values": [
+        110237.0,
+        110197.0,
+        110113.0
+      ]
+    },
+    {
+      "cv": 0.02119507209928745,
+      "layer": "policy",
+      "mean": 58278.333333333336,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.03829896759802099,
+      "scheme": "Ed25519",
+      "values": [
+        57667.0,
+        57468.0,
+        59700.0
+      ]
+    },
+    {
+      "cv": 0.01816739203805627,
+      "layer": "policy",
+      "mean": 61586.0,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.032621050238690615,
+      "scheme": "Ed25519",
+      "values": [
+        60866.0,
+        61017.0,
+        62875.0
+      ]
+    },
+    {
+      "cv": 0.01687686005413782,
+      "layer": "policy",
+      "mean": 69653.83333333333,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.03111817248631925,
+      "scheme": "Ed25519",
+      "values": [
+        69128.0,
+        68833.0,
+        71000.5
+      ]
+    },
+    {
+      "cv": 0.011009748833480425,
+      "layer": "policy",
+      "mean": 101197.83333333333,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.021892761208655655,
+      "scheme": "Ed25519",
+      "values": [
+        101060.0,
+        100159.0,
+        102374.5
+      ]
+    },
+    {
+      "cv": 0.001360009542169394,
+      "layer": "raw",
+      "mean": 26684.0,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.0025858192175086192,
+      "scheme": "Ed25519",
+      "values": [
+        26656.0,
+        26725.0,
+        26671.0
+      ]
+    },
+    {
+      "cv": 0.001956568641109266,
+      "layer": "raw",
+      "mean": 31399.666666666668,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.0037261542054586563,
+      "scheme": "Ed25519",
+      "values": [
+        31469.0,
+        31352.0,
+        31378.0
+      ]
+    },
+    {
+      "cv": 0.0019331369261085965,
+      "layer": "raw",
+      "mean": 46855.333333333336,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.0038629540571688743,
+      "scheme": "Ed25519",
+      "values": [
+        46948.0,
+        46851.0,
+        46767.0
+      ]
+    },
+    {
+      "cv": 0.0006080770566815952,
+      "layer": "raw",
+      "mean": 108804.33333333333,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.0012131869747834798,
+      "scheme": "Ed25519",
+      "values": [
+        108799.0,
+        108873.0,
+        108741.0
+      ]
+    },
+    {
+      "cv": 0.08241447104919482,
+      "layer": "raw",
+      "mean": 62042.0,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.1611166629057735,
+      "scheme": "Ed25519",
+      "values": [
+        57667.0,
+        60796.0,
+        67663.0
+      ]
+    },
+    {
+      "cv": 0.07167314910736472,
+      "layer": "raw",
+      "mean": 64222.333333333336,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.1426917946508743,
+      "scheme": "Ed25519",
+      "values": [
+        59894.0,
+        63715.0,
+        69058.0
+      ]
+    },
+    {
+      "cv": 0.07295327388697621,
+      "layer": "raw",
+      "mean": 71879.66666666667,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.14074912237582254,
+      "scheme": "Ed25519",
+      "values": [
+        67619.0,
+        70284.0,
+        77736.0
+      ]
+    },
+    {
+      "cv": 0.0453644423322613,
+      "layer": "raw",
+      "mean": 103159.33333333333,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.08864927393869677,
+      "scheme": "Ed25519",
+      "values": [
+        99162.0,
+        102009.0,
+        108307.0
+      ]
+    },
+    {
+      "cv": 0.003673490578088818,
+      "layer": "policy",
+      "mean": 314.3333333333333,
+      "op": "component_message",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.006362672322375398,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        313.0,
+        315.0,
+        315.0
+      ]
+    },
+    {
+      "cv": 0.004768549110255817,
+      "layer": "policy",
+      "mean": 320.3333333333333,
+      "op": "component_message",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.009365244536940688,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        319.0,
+        320.0,
+        322.0
+      ]
+    },
+    {
+      "cv": 0.0028783204099392867,
+      "layer": "policy",
+      "mean": 437.1666666666667,
+      "op": "component_message",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.0057186427754479605,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        438.5,
+        436.0,
+        437.0
+      ]
+    },
+    {
+      "cv": 0.014167339345623465,
+      "layer": "policy",
+      "mean": 786.0,
+      "op": "component_message",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.027989821882951654,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        774.0,
+        796.0,
+        788.0
+      ]
+    },
+    {
+      "cv": 0.0014213258993058,
+      "layer": "policy",
+      "mean": 707395.0,
+      "op": "keygen",
+      "payload_bytes": 0,
+      "provider": "rustcrypto",
+      "rel_range": 0.002577060906565639,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        706905.0,
+        708551.5,
+        706728.5
+      ]
+    },
+    {
+      "cv": 0.001689998044458706,
+      "layer": "policy",
+      "mean": 692933.8333333334,
+      "op": "prepare",
+      "payload_bytes": 0,
+      "provider": "rustcrypto",
+      "rel_range": 0.0031460435255602805,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        692091.0,
+        694271.0,
+        692439.5
+      ]
+    },
+    {
+      "cv": 0.0003291242982470761,
+      "layer": "policy",
+      "mean": 1242467.1666666667,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.0006080643579716324,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        1242648.0,
+        1241999.0,
+        1242754.5
+      ]
+    },
+    {
+      "cv": 0.0003735850617831445,
+      "layer": "policy",
+      "mean": 1252303.6666666667,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.0006871336584763386,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        1252091.5,
+        1251979.5,
+        1252840.0
+      ]
+    },
+    {
+      "cv": 0.0008233331542931417,
+      "layer": "policy",
+      "mean": 1283789.3333333333,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.001597224674453337,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        1282912.5,
+        1283492.5,
+        1284963.0
+      ]
+    },
+    {
+      "cv": 0.000325824962738108,
+      "layer": "policy",
+      "mean": 1405632.8333333333,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.0006473952360959127,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        1405208.0,
+        1405572.5,
+        1406118.0
+      ]
+    },
+    {
+      "cv": 0.001976729328938939,
+      "layer": "policy",
+      "mean": 423628.3333333333,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.0037934195462217277,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        423356.0,
+        422961.0,
+        424568.0
+      ]
+    },
+    {
+      "cv": 0.0024861414243446383,
+      "layer": "policy",
+      "mean": 430939.6666666667,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.004920642410113094,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        431117.5,
+        429790.5,
+        431911.0
+      ]
+    },
+    {
+      "cv": 0.0007908180721251999,
+      "layer": "policy",
+      "mean": 454244.3333333333,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.0013891202458588734,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        454028.0,
+        454046.0,
+        454659.0
+      ]
+    },
+    {
+      "cv": 0.004195582743574126,
+      "layer": "policy",
+      "mean": 547020.5,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.007847969134611957,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        544405.0,
+        547958.5,
+        548698.0
+      ]
+    },
+    {
+      "cv": 0.006333669369572411,
+      "layer": "policy",
+      "mean": 328.6666666666667,
+      "op": "component_message",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.012170385395537525,
+      "scheme": "ML-DSA-65",
+      "values": [
+        331.0,
+        328.0,
+        327.0
+      ]
+    },
+    {
+      "cv": 0.006333669369572411,
+      "layer": "policy",
+      "mean": 328.6666666666667,
+      "op": "component_message",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.012170385395537525,
+      "scheme": "ML-DSA-65",
+      "values": [
+        331.0,
+        328.0,
+        327.0
+      ]
+    },
+    {
+      "cv": 0.008656778061932635,
+      "layer": "policy",
+      "mean": 371.3333333333333,
+      "op": "component_message",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.016157989228007184,
+      "scheme": "ML-DSA-65",
+      "values": [
+        375.0,
+        370.0,
+        369.0
+      ]
+    },
+    {
+      "cv": 0.029246079242807525,
+      "layer": "policy",
+      "mean": 918.3333333333334,
+      "op": "component_message",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.0544464609800363,
+      "scheme": "ML-DSA-65",
+      "values": [
+        907.0,
+        899.0,
+        949.0
+      ]
+    },
+    {
+      "cv": 0.0015254575994214682,
+      "layer": "policy",
+      "mean": 681324.5,
+      "op": "keygen",
+      "payload_bytes": 0,
+      "provider": "rustcrypto",
+      "rel_range": 0.003013248459434528,
+      "scheme": "ML-DSA-65",
+      "values": [
+        680204.0,
+        682257.0,
+        681512.5
+      ]
+    },
+    {
+      "cv": 0.002475548230546868,
+      "layer": "policy",
+      "mean": 667017.3333333334,
+      "op": "prepare",
+      "payload_bytes": 0,
+      "provider": "rustcrypto",
+      "rel_range": 0.00494290003458181,
+      "scheme": "ML-DSA-65",
+      "values": [
+        667127.0,
+        665314.0,
+        668611.0
+      ]
+    },
+    {
+      "cv": 0.0005698863360071327,
+      "layer": "policy",
+      "mean": 1212963.0,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.0009992060763601197,
+      "scheme": "ML-DSA-65",
+      "values": [
+        1212165.0,
+        1213377.0,
+        1213347.0
+      ]
+    },
+    {
+      "cv": 0.0009220701392923017,
+      "layer": "policy",
+      "mean": 1217790.0,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.0017326468438729173,
+      "scheme": "ML-DSA-65",
+      "values": [
+        1216513.0,
+        1218234.0,
+        1218623.0
+      ]
+    },
+    {
+      "cv": 0.0007414969589020069,
+      "layer": "policy",
+      "mean": 1233032.0,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.0014440014533280564,
+      "scheme": "ML-DSA-65",
+      "values": [
+        1232021.5,
+        1233272.5,
+        1233802.0
+      ]
+    },
+    {
+      "cv": 0.0007339166973733281,
+      "layer": "policy",
+      "mean": 1292905.8333333333,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.0014552490610620652,
+      "scheme": "ML-DSA-65",
+      "values": [
+        1291893.5,
+        1293049.0,
+        1293775.0
+      ]
+    },
+    {
+      "cv": 0.00018918133769028832,
+      "layer": "policy",
+      "mean": 363975.3333333333,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.00036266193862954086,
+      "scheme": "ML-DSA-65",
+      "values": [
+        364030.0,
+        363898.0,
+        363998.0
+      ]
+    },
+    {
+      "cv": 0.00016762023748939994,
+      "layer": "policy",
+      "mean": 368743.3333333333,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.0003145819585438833,
+      "scheme": "ML-DSA-65",
+      "values": [
+        368789.0,
+        368673.0,
+        368768.0
+      ]
+    },
+    {
+      "cv": 0.0009188990855309564,
+      "layer": "policy",
+      "mean": 383944.5,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.001754159780905834,
+      "scheme": "ML-DSA-65",
+      "values": [
+        383668.5,
+        383823.0,
+        384342.0
+      ]
+    },
+    {
+      "cv": 0.0005588774368558988,
+      "layer": "policy",
+      "mean": 443491.6666666667,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.0010372235479809843,
+      "scheme": "ML-DSA-65",
+      "values": [
+        443385.0,
+        443315.0,
+        443775.0
+      ]
+    },
+    {
+      "cv": 0.0011655870887550557,
+      "layer": "raw",
+      "mean": 1212918.0,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.0022276856308505602,
+      "scheme": "ML-DSA-65",
+      "values": [
+        1211807.5,
+        1212437.0,
+        1214509.5
+      ]
+    },
+    {
+      "cv": 0.0011719708191262226,
+      "layer": "raw",
+      "mean": 1217619.1666666667,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.002056472227564311,
+      "scheme": "ML-DSA-65",
+      "values": [
+        1216762.5,
+        1216828.5,
+        1219266.5
+      ]
+    },
+    {
+      "cv": 0.001454644371189156,
+      "layer": "raw",
+      "mean": 1232279.3333333333,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.0028110509576021454,
+      "scheme": "ML-DSA-65",
+      "values": [
+        1230814.0,
+        1231746.0,
+        1234278.0
+      ]
+    },
+    {
+      "cv": 0.0010282460799874173,
+      "layer": "raw",
+      "mean": 1291051.5,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.0018949670094492745,
+      "scheme": "ML-DSA-65",
+      "values": [
+        1290126.0,
+        1290456.0,
+        1292572.5
+      ]
+    },
+    {
+      "cv": 0.0007508994898628173,
+      "layer": "raw",
+      "mean": 363662.3333333333,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.001501392775532614,
+      "scheme": "ML-DSA-65",
+      "values": [
+        363393.0,
+        363939.0,
+        363655.0
+      ]
+    },
+    {
+      "cv": 0.0009336722089992712,
+      "layer": "raw",
+      "mean": 368180.8333333333,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.001830622180676615,
+      "scheme": "ML-DSA-65",
+      "values": [
+        367883.0,
+        368557.0,
+        368102.5
+      ]
+    },
+    {
+      "cv": 0.000478387483963776,
+      "layer": "raw",
+      "mean": 382668.3333333333,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.000838846520703307,
+      "scheme": "ML-DSA-65",
+      "values": [
+        382457.0,
+        382770.0,
+        382778.0
+      ]
+    },
+    {
+      "cv": 0.0006113615920754218,
+      "layer": "raw",
+      "mean": 441392.5,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.0011225836415435242,
+      "scheme": "ML-DSA-65",
+      "values": [
+        441083.0,
+        441516.0,
+        441578.5
+      ]
+    },
+    {
+      "cv": 0.0,
+      "layer": "policy",
+      "mean": 306.0,
+      "op": "component_message",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.0,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        306.0,
+        306.0,
+        306.0
+      ]
+    },
+    {
+      "cv": 0.001778286250070716,
+      "layer": "policy",
+      "mean": 324.6666666666667,
+      "op": "component_message",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.0030800821355236136,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        324.0,
+        325.0,
+        325.0
+      ]
+    },
+    {
+      "cv": 0.12585700779350953,
+      "layer": "policy",
+      "mean": 406.0,
+      "op": "component_message",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.21921182266009853,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        376.0,
+        377.0,
+        465.0
+      ]
+    },
+    {
+      "cv": 0.013201292227429743,
+      "layer": "policy",
+      "mean": 747.3333333333334,
+      "op": "component_message",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.02408563782337199,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        754.0,
+        736.0,
+        752.0
+      ]
+    },
+    {
+      "cv": 0.00008070534509001873,
+      "layer": "policy",
+      "mean": 2904979.8333333335,
+      "op": "keygen",
+      "payload_bytes": 0,
+      "provider": "rustcrypto",
+      "rel_range": 0.00015714394804461923,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        2904782.5,
+        2904918.0,
+        2905239.0
+      ]
+    },
+    {
+      "cv": 0.056140350877192984,
+      "layer": "policy",
+      "mean": 285.0,
+      "op": "prepare",
+      "payload_bytes": 0,
+      "provider": "rustcrypto",
+      "rel_range": 0.11228070175438597,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        301.0,
+        285.0,
+        269.0
+      ]
+    },
+    {
+      "cv": 0.00012403918557846673,
+      "layer": "policy",
+      "mean": 75033946.66666667,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.0002320149848619629,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        75040749.0,
+        75037751.0,
+        75023340.0
+      ]
+    },
+    {
+      "cv": 0.00012294560071391536,
+      "layer": "policy",
+      "mean": 75038720.66666667,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.00022211199567270516,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        75044769.0,
+        75043291.0,
+        75028102.0
+      ]
+    },
+    {
+      "cv": 0.00012909442446570408,
+      "layer": "policy",
+      "mean": 75052574.33333333,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.0002326369235844511,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        75058878.0,
+        75057427.0,
+        75041418.0
+      ]
+    },
+    {
+      "cv": 0.00017187175980708352,
+      "layer": "policy",
+      "mean": 75113921.66666667,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.0003437045946631331,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        75126718.0,
+        75114146.0,
+        75100901.0
+      ]
+    },
+    {
+      "cv": 0.008434461336585404,
+      "layer": "policy",
+      "mean": 4018656.0,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.015685343557647134,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        4004254.0,
+        4057374.0,
+        3994340.0
+      ]
+    },
+    {
+      "cv": 0.012013643608763664,
+      "layer": "policy",
+      "mean": 4034423.6666666665,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.02385669130270652,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        4079219.0,
+        4041081.0,
+        3982971.0
+      ]
+    },
+    {
+      "cv": 0.005444447565303389,
+      "layer": "policy",
+      "mean": 4115465.6666666665,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.010680686843295255,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        4120501.0,
+        4134926.0,
+        4090970.0
+      ]
+    },
+    {
+      "cv": 0.0192491989476248,
+      "layer": "policy",
+      "mean": 4100834.6666666665,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.038089075199650414,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        4172305.0,
+        4114091.0,
+        4016108.0
+      ]
+    },
+    {
+      "cv": 0.0006905717607272509,
+      "layer": "raw",
+      "mean": 75104707.0,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.001299678860340937,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        75143381.0,
+        75045769.0,
+        75124971.0
+      ]
+    },
+    {
+      "cv": 0.0007895371622369975,
+      "layer": "raw",
+      "mean": 75114890.33333333,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.0014705073722377931,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        75157642.0,
+        75047185.0,
+        75139844.0
+      ]
+    },
+    {
+      "cv": 0.0007605964860091188,
+      "layer": "raw",
+      "mean": 75122939.33333333,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.0014493708708185177,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        75167363.0,
+        75058482.0,
+        75142973.0
+      ]
+    },
+    {
+      "cv": 0.0007410581162792733,
+      "layer": "raw",
+      "mean": 75183741.16666667,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.0014038540562383603,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        75226200.0,
+        75120653.0,
+        75204370.5
+      ]
+    },
+    {
+      "cv": 0.023699831484735936,
+      "layer": "raw",
+      "mean": 4077299.3333333335,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.04727982525688164,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        4069370.0,
+        3984877.0,
+        4177651.0
+      ]
+    },
+    {
+      "cv": 0.007545092730089155,
+      "layer": "raw",
+      "mean": 4037734.0,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.01450615617571638,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        4071866.0,
+        4013294.0,
+        4028042.0
+      ]
+    },
+    {
+      "cv": 0.004494343148524406,
+      "layer": "raw",
+      "mean": 4093834.5,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.008648981779795934,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        4073238.0,
+        4099620.0,
+        4108645.5
+      ]
+    },
+    {
+      "cv": 0.018468525538794304,
+      "layer": "raw",
+      "mean": 4052745.0,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.03524672783508462,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        4111245.0,
+        4078591.0,
+        3968399.0
+      ]
+    },
+    {
+      "cv": 0.0,
+      "layer": "policy",
+      "mean": 325.0,
+      "op": "component_message",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.0,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        325.0,
+        325.0,
+        325.0
+      ]
+    },
+    {
+      "cv": 0.0,
+      "layer": "policy",
+      "mean": 338.0,
+      "op": "component_message",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.0,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        338.0,
+        338.0,
+        338.0
+      ]
+    },
+    {
+      "cv": 0.0014604138343751077,
+      "layer": "policy",
+      "mean": 395.3333333333333,
+      "op": "component_message",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.0025295109612141656,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        395.0,
+        396.0,
+        395.0
+      ]
+    },
+    {
+      "cv": 0.007389405922119099,
+      "layer": "policy",
+      "mean": 745.3333333333334,
+      "op": "component_message",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.013416815742397137,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        748.0,
+        739.0,
+        749.0
+      ]
+    },
+    {
+      "cv": 0.0005576194829766568,
+      "layer": "policy",
+      "mean": 185785932.16666666,
+      "op": "keygen",
+      "payload_bytes": 0,
+      "provider": "rustcrypto",
+      "rel_range": 0.0010427780927255766,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        185904007.0,
+        185710273.5,
+        185743516.0
+      ]
+    },
+    {
+      "cv": 0.049664539285129095,
+      "layer": "policy",
+      "mean": 279.0,
+      "op": "prepare",
+      "payload_bytes": 0,
+      "provider": "rustcrypto",
+      "rel_range": 0.08602150537634409,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        271.0,
+        295.0,
+        271.0
+      ]
+    },
+    {
+      "cv": 0.0003287680354805412,
+      "layer": "policy",
+      "mean": 1673213207.1666667,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.0005701069630064079,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1673848405.5,
+        1672894495.0,
+        1672896721.0
+      ]
+    },
+    {
+      "cv": 0.00040960862369976376,
+      "layer": "policy",
+      "mean": 1673118557.5,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.0007346242706413828,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1673908222.5,
+        1672679109.0,
+        1672768341.0
+      ]
+    },
+    {
+      "cv": 0.00035352194455367446,
+      "layer": "policy",
+      "mean": 1673120854.1666667,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.0006893569565687256,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1673773447.5,
+        1672620070.0,
+        1672969045.0
+      ]
+    },
+    {
+      "cv": 0.00039825195814513015,
+      "layer": "policy",
+      "mean": 1673238161.6666667,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.0007454829375619359,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1673997329.0,
+        1672749958.5,
+        1672967197.5
+      ]
+    },
+    {
+      "cv": 0.014132446495643339,
+      "layer": "policy",
+      "mean": 1384526.3333333333,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.024757203366060933,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1372838.5,
+        1407115.5,
+        1373625.0
+      ]
+    },
+    {
+      "cv": 0.028821533940163978,
+      "layer": "policy",
+      "mean": 1384735.8333333333,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.056613325164908114,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1428269.0,
+        1349874.5,
+        1376064.0
+      ]
+    },
+    {
+      "cv": 0.012040255175979026,
+      "layer": "policy",
+      "mean": 1423727.1666666667,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.02259175827578388,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1436383.5,
+        1404219.0,
+        1430579.0
+      ]
+    },
+    {
+      "cv": 0.038947623957555716,
+      "layer": "policy",
+      "mean": 1437965.5,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.06990988309524811,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1401962.5,
+        1502490.5,
+        1409443.5
+      ]
+    },
+    {
+      "cv": 0.0002354785049244684,
+      "layer": "raw",
+      "mean": 1672989909.5,
+      "op": "sign",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.0004389013321780588,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1673154867.0,
+        1673274569.5,
+        1672540292.0
+      ]
+    },
+    {
+      "cv": 0.0002151003706626964,
+      "layer": "raw",
+      "mean": 1672902220.3333333,
+      "op": "sign",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.000428675980749854,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1673278263.0,
+        1672867268.0,
+        1672561130.0
+      ]
+    },
+    {
+      "cv": 0.0001572948003166822,
+      "layer": "raw",
+      "mean": 1672974426.6666667,
+      "op": "sign",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.0003012430984998041,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1673270196.5,
+        1672886859.0,
+        1672766224.5
+      ]
+    },
+    {
+      "cv": 0.00012253215226386887,
+      "layer": "raw",
+      "mean": 1672928751.3333333,
+      "op": "sign",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.0002379685923161453,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1673099530.5,
+        1672985297.5,
+        1672701426.0
+      ]
+    },
+    {
+      "cv": 0.013990772364820039,
+      "layer": "raw",
+      "mean": 1351389.0,
+      "op": "verify",
+      "payload_bytes": 100,
+      "provider": "rustcrypto",
+      "rel_range": 0.024389350512694717,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1340687.5,
+        1340260.0,
+        1373219.5
+      ]
+    },
+    {
+      "cv": 0.07314095142531474,
+      "layer": "raw",
+      "mean": 1355844.6666666667,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.1462815061902371,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1455145.5,
+        1355578.0,
+        1256810.5
+      ]
+    },
+    {
+      "cv": 0.01794330135272123,
+      "layer": "raw",
+      "mean": 1394655.3333333333,
+      "op": "verify",
+      "payload_bytes": 4096,
+      "provider": "rustcrypto",
+      "rel_range": 0.03320031759340301,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1376988.5,
+        1423291.5,
+        1383686.0
+      ]
+    },
+    {
+      "cv": 0.054964991718350106,
+      "layer": "raw",
+      "mean": 1425806.3333333333,
+      "op": "verify",
+      "payload_bytes": 16384,
+      "provider": "rustcrypto",
+      "rel_range": 0.09730283612617796,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        1467916.0,
+        1335384.0,
+        1474119.0
+      ]
+    }
+  ],
+  "parallel": [
+    {
+      "cv": 0.0006527596573225317,
+      "layer": "12 threads",
+      "mean": 118573.3345598947,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.0011845183693375723,
+      "scheme": "Ed25519",
+      "values": [
+        118521.89698451318,
+        118535.757417758,
+        118662.34927741298
+      ]
+    },
+    {
+      "cv": 0.007224708533448153,
+      "layer": "12 threads",
+      "mean": 52547.83175721092,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.01297661773380619,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        52740.649712969134,
+        52110.47621660497,
+        52792.36934205866
+      ]
+    },
+    {
+      "cv": 0.0007201844421757019,
+      "layer": "12 threads",
+      "mean": 97199.40144857788,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "aws-lc",
+      "rel_range": 0.0013403337400077098,
+      "scheme": "ML-DSA-65",
+      "values": [
+        97149.06043135964,
+        97169.80384574427,
+        97279.34006862972
+      ]
+    },
+    {
+      "cv": 0.004449422396345779,
+      "layer": "12 threads",
+      "mean": 110819.54624150094,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.00861528208432612,
+      "scheme": "Ed25519",
+      "values": [
+        111368.20968271286,
+        110676.96101040466,
+        110413.4680313853
+      ]
+    },
+    {
+      "cv": 0.0017476745377076948,
+      "layer": "12 threads",
+      "mean": 15443.223183810396,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.0032556968232902526,
+      "scheme": "Ed25519+ML-DSA-65",
+      "values": [
+        15423.754486958456,
+        15474.03293961935,
+        15431.88212485338
+      ]
+    },
+    {
+      "cv": 0.0013455435725165522,
+      "layer": "12 threads",
+      "mean": 17890.943615818607,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.0025795480693322423,
+      "scheme": "ML-DSA-65",
+      "values": [
+        17871.828272339044,
+        17883.023753715017,
+        17917.97882140176
+      ]
+    },
+    {
+      "cv": 0.0339971358228072,
+      "layer": "12 threads",
+      "mean": 1507.478138094025,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.062009263000425925,
+      "scheme": "SLH-DSA-SHA2-192f",
+      "values": [
+        1472.8779834093805,
+        1566.3555917418453,
+        1483.20083913085
+      ]
+    },
+    {
+      "cv": 0.02142794069264774,
+      "layer": "12 threads",
+      "mean": 4577.291482167938,
+      "op": "verify",
+      "payload_bytes": 1024,
+      "provider": "rustcrypto",
+      "rel_range": 0.03762016833773466,
+      "scheme": "SLH-DSA-SHA2-192s",
+      "values": [
+        4636.267628688208,
+        4464.069152598171,
+        4631.537665217435
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "dir": "results/EXP-001b/2026-12-04/run-1",
+      "fixed_khz": 2600000,
+      "git_commit": "44be0e4a1f788a274428cb760aade600933f936e",
+      "git_dirty": false
+    },
+    {
+      "dir": "results/EXP-001b/2026-12-04/run-2",
+      "fixed_khz": 2600000,
+      "git_commit": "44be0e4a1f788a274428cb760aade600933f936e",
+      "git_dirty": false
+    },
+    {
+      "dir": "results/EXP-001b/2026-12-04/run-3",
+      "fixed_khz": 2600000,
+      "git_commit": "44be0e4a1f788a274428cb760aade600933f936e",
+      "git_dirty": false
+    }
+  ]
+}

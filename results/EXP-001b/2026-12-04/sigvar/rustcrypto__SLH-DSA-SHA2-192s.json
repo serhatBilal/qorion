@@ -1,0 +1,11 @@
+{
+  "provider": "rustcrypto",
+  "algorithm": "SLH-DSA-SHA2-192s",
+  "signatures": 40,
+  "reps": 11,
+  "sig_median_min": 1310819,
+  "sig_median_p50": 1382917,
+  "sig_median_max": 1447139,
+  "across_signatures_rel_range": 0.09857424559825355,
+  "within_signature_rel_iqr": 0.0028914264062798235
+}
