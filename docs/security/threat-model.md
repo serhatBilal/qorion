@@ -28,7 +28,7 @@ network, consensus or storage exists yet; their threat models are added with tho
 * Hybrid policy: unforgeable while at least one component is unbroken **and** both
   implementations are correct (RFC-0001).
 
-## Controls in M0
+## Controls (M0–M1)
 | threat | control | where |
 |---|---|---|
 | malformed / oversized inputs | fixed-size containers, strict canonical decoding, no panics on input (clippy denies `unwrap`/indexing in library code) | `qorion-crypto` |
@@ -38,6 +38,8 @@ network, consensus or storage exists yet; their threat models are added with tho
 | secret leakage via logs | `SecretKey`/`SharedSecret` not `Clone`, `Debug` redacted; errors carry no data | `keys`, `error` |
 | secret remnants in memory | `Zeroizing` buffers; upstream `zeroize` features enabled for expanded keys | crypto crates |
 | implementation bugs | conformance suite on every provider; differential tests (same-seed keys, cross-verification, agreeing rejections, KEM interop) | tests |
+| transaction replay, cross-chain replay, downgrade, signature transplant | nonce, chain id, validity window, policy and sender in signed body, account id = key commitment | `qorion-transaction`, RFC-0002 |
+| non-canonical encodings, length-field exhaustion | canonical codec, bounds before allocation, canonicality tests | `qorion-codec`, ADR-0010 |
 | vulnerable dependencies | `cargo audit`, `cargo deny` | `infrastructure/scripts/check.sh` |
 
 ## Known gaps (open)
@@ -51,11 +53,16 @@ network, consensus or storage exists yet; their threat models are added with tho
   an RNG failure panics there instead of returning an error.
 * **Known-answer tests**: ACVP / Wycheproof vectors are not yet run (planned, see
   `docs/development/testing.md`); differential testing is the current substitute.
-* **Fuzzing**: decoders are not yet fuzzed (`cargo-fuzz` needs nightly; planned for M1).
+* **Fuzzing**: transaction and codec decoders are checked with deterministic random and
+  mutation testing of the canonicality property (M1); coverage-guided fuzzing (`cargo-fuzz`,
+  nightly) is not yet set up.
 * **Key storage**: secret keys have a canonical encoding but no encrypted storage format.
 * **Memory**: zeroization does not cover copies made by the OS (swap, core dumps) or by the
   compiler (moves); no `mlock`.
-* **Replay**: depends on the transaction layer (M1).
+* **Replay**: addressed by the transaction layer (RFC-0002: nonce, chain id, validity
+  window); enforcement of the nonce advance is in the state transition (M2).
+* **Spam**: no fees exist (no economics), so nothing prices transactions; a permissioned
+  devnet is assumed until a fee design exists (RFC-0002 §7).
 
 ## Non-goals in M0
 Network, consensus, storage, wallets, any production key handling.

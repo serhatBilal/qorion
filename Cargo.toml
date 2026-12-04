@@ -1,9 +1,14 @@
 [workspace]
 resolver = "3"
-# Only the crates required by the current milestone (M0) exist. See docs/architecture/overview.md
+# Only the crates required by the current milestone exist. See docs/architecture/overview.md
 # for the intended structure and ROADMAP in README.md for when each crate is introduced.
 members = [
+    "crates/qorion-codec",
     "crates/qorion-crypto",
+    "crates/qorion-hashing",
+    "crates/qorion-merkle",
+    "crates/qorion-primitives",
+    "crates/qorion-transaction",
     "crates/qorion-crypto-provider-rust",
     "crates/qorion-crypto-provider-aws-lc",
     "experiments/EXP-001-signature-benchmark",
@@ -18,7 +23,12 @@ repository = "https://github.com/serhatBilal/qorion"
 publish = false
 
 [workspace.dependencies]
+qorion-codec = { path = "crates/qorion-codec" }
 qorion-crypto = { path = "crates/qorion-crypto" }
+qorion-hashing = { path = "crates/qorion-hashing" }
+qorion-merkle = { path = "crates/qorion-merkle" }
+qorion-primitives = { path = "crates/qorion-primitives" }
+qorion-transaction = { path = "crates/qorion-transaction" }
 qorion-crypto-provider-rust = { path = "crates/qorion-crypto-provider-rust" }
 qorion-crypto-provider-aws-lc = { path = "crates/qorion-crypto-provider-aws-lc" }
 

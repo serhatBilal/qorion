@@ -1,6 +1,7 @@
 # System architecture
 
-Status: M0. Only the cryptography SDK and the EXP-001 harness exist.
+Status: M1 in progress. The cryptography SDK, the EXP-001 harness and the M1 protocol crates
+(codec, hashing, Merkle, primitives, transaction) exist.
 
 ## Products and boundaries
 
@@ -8,7 +9,7 @@ Status: M0. Only the cryptography SDK and the EXP-001 harness exist.
   depends on no blockchain crate. Exists now.
 * **Product A: QORION Blockchain** (all other crates and apps). Depends on the SDK only through
   the `qorion-crypto` traits and types, never on a concrete provider (the node binary chooses
-  the provider at start-up). Not started.
+  the provider at start-up). M1 crates exist; no block, state or node yet.
 
 Rules enforced by the dependency graph:
 1. `qorion-crypto` depends on no other QORION crate.
@@ -19,9 +20,15 @@ Rules enforced by the dependency graph:
    consensus must be testable as a pure state machine.
 5. Experiments may depend on anything; nothing depends on experiments.
 
-## Current dependency graph (M0)
+## Current dependency graph (M1)
 
 ```text
+qorion-transaction ── qorion-primitives ── qorion-codec, qorion-crypto
+ ├── qorion-merkle ── qorion-hashing ── qorion-codec, sha3
+ ├── qorion-hashing
+ ├── qorion-codec          (no dependencies)
+ └── qorion-crypto         (providers only as dev-dependencies, for tests)
+
 qorion-exp001 (experiment binary)
  ├── qorion-crypto-provider-rust ── qorion-crypto
  │      └── ed25519-dalek, ml-dsa, slh-dsa, ml-kem, getrandom, rand_core, zeroize

@@ -1,5 +1,18 @@
 # Changelog
 
+## M1 (in progress, unreleased)
+
+### Added
+* `qorion-codec`: hand-written canonical binary encoding, bounds before allocation, total
+  decoding; deterministic canonicality checker (feature `fuzzing`). ADR-0010.
+* `qorion-hashing`: domain-separated SHA3-256 with a domain registry.
+* `qorion-merkle`: RFC 9162-shaped Merkle trees, inclusion proofs and verification.
+* `qorion-primitives`: `ChainId`, `AccountId` (= key commitment), `Nonce`, `Height`, `Amount`.
+* `qorion-transaction`: transaction format v1 (Transfer, CreateAccount), signing through the
+  policy layer, stateless validation, nonce/expiry replay checks. RFC-0002.
+* Protocol docs: `codec.md`, `hashing.md`, `merkle.md`, `transaction.md`.
+* EXP-001 harness: verification over a pool of distinct signatures.
+
 ## M0.2: EXP-001b repeatability (unreleased)
 
 ### Added

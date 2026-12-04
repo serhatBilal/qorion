@@ -1,7 +1,8 @@
 # Canonical encoding of cryptographic objects (version 1)
 
 Status: M0. Scope: keys, signatures, ciphertexts, signature envelopes, policy public keys. The
-general transaction/block encoding is decided in M1 (`qorion-codec`).
+general transaction/block encoding is `qorion-codec` (`docs/protocol/codec.md`, ADR-0010),
+which embeds these objects as bounded byte strings.
 
 All integers are unsigned big-endian. There are no optional fields, padding or alternative
 forms: every value has exactly one encoding.

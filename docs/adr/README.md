@@ -14,3 +14,4 @@ consequences, status). An accepted ADR is changed only by a new ADR that superse
 | [0007](0007-algorithm-parameters.md) | ML-DSA-65 / SLH-DSA-192 parameters, hedged signing, empty context, seed-form secret keys | Accepted |
 | [0008](0008-benchmark-methodology.md) | Custom process-isolated benchmark harness with raw samples | Accepted |
 | [0009](0009-dependency-policy.md) | Dependency policy: minimal, exact-pinned crypto, cargo-audit and cargo-deny | Accepted |
+| [0010](0010-canonical-codec.md) | Hand-written canonical codec for consensus objects (`qorion-codec`) | Accepted |

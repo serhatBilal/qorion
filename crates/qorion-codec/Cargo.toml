@@ -1,0 +1,19 @@
+[package]
+name = "qorion-codec"
+description = "Canonical binary encoding for QORION consensus objects (ADR-0010)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# Deterministic random-input and mutation checks of the canonicality property, for other
+# crates' tests (no dependency; not coverage-guided: see docs/development/testing.md).
+fuzzing = []
+
+[dependencies]
+
+[lints]
+workspace = true

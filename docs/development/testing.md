@@ -6,10 +6,16 @@
 | conformance | the same behavioural and negative suite for every provider: key sizes, sign/verify, tampered payloads and signatures, all-zero/all-one signatures, wrong keys, wrong algorithm ids, kind checks, policy downgrade, raw-signature forgery, partial hybrid, stripping, KEM implicit rejection | `qorion_crypto::conformance` (feature `conformance`), called from `crates/*/tests/conformance.rs` |
 | differential | AWS-LC vs RustCrypto: identical public keys from identical seeds, cross-verification 0 B–16 KiB, agreeing rejections, Ed25519 non-canonical `S`, hedged ML-DSA, ML-KEM interop both ways | `crates/qorion-crypto-provider-aws-lc/tests/differential.rs` |
 | harness | smoke-profile run of the EXP-001 worker for both providers | `experiments/EXP-001-signature-benchmark/src/main.rs` tests |
+| canonicality (M1) | for codec, `TransactionBody`, `SignedTransaction`: random inputs and 1–3 stacked mutations (bit flips, byte edits, insertions, deletions, truncation, length-field overwrites) of valid encodings; property: decoding never panics and every accepted input re-encodes to itself. Fixed-seed SplitMix64, reproducible; not coverage-guided | `qorion-codec` feature `fuzzing`, `crates/qorion-transaction/tests/transaction.rs` |
+| non-malleability (M1) | no mutated signed transaction that still decodes verifies | `qorion-transaction` tests |
+| protocol (M1) | byte layouts against the spec, known-answer hashes and Merkle roots (computed independently with Python `hashlib`), Merkle proofs for every leaf of trees with 1–40 leaves and tampering, replay/downgrade/transplant attacks | `qorion-hashing`, `qorion-merkle`, `qorion-transaction` |
 | mutation (manual, M0) | disabling security checks must fail tests; results in ADR-0006 | — |
 
 Rules: library code must not panic on input (clippy denies `unwrap`, `expect`, `panic`,
 indexing and unchecked arithmetic outside tests); a test is reported as passed only if it ran.
 
+CI runs `infrastructure/scripts/check.sh`-equivalent steps on every push.
+
 Planned: known-answer tests from NIST ACVP and Wycheproof through QORION's interfaces;
-`proptest` for encodings; `cargo-fuzz` targets for every decoder (M1); CI on every push.
+coverage-guided `cargo-fuzz` targets for every decoder (needs a nightly toolchain, which is
+not installed; the deterministic canonicality tests are the current substitute).

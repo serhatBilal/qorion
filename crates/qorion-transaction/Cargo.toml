@@ -1,0 +1,23 @@
+[package]
+name = "qorion-transaction"
+description = "QORION transaction format v1 (RFC-0002): encoding, signing, stateless validation, replay checks."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+qorion-codec.workspace = true
+qorion-crypto.workspace = true
+qorion-hashing.workspace = true
+qorion-merkle.workspace = true
+qorion-primitives.workspace = true
+
+[dev-dependencies]
+qorion-codec = { workspace = true, features = ["fuzzing"] }
+qorion-crypto-provider-rust.workspace = true
+
+[lints]
+workspace = true

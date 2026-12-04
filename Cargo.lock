@@ -368,6 +368,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "qorion-codec"
+version = "0.0.1"
+
+[[package]]
 name = "qorion-crypto"
 version = "0.0.1"
 dependencies = [
@@ -408,6 +412,41 @@ dependencies = [
  "qorion-crypto-provider-rust",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "qorion-hashing"
+version = "0.0.1"
+dependencies = [
+ "qorion-codec",
+ "sha3",
+]
+
+[[package]]
+name = "qorion-merkle"
+version = "0.0.1"
+dependencies = [
+ "qorion-hashing",
+]
+
+[[package]]
+name = "qorion-primitives"
+version = "0.0.1"
+dependencies = [
+ "qorion-codec",
+ "qorion-crypto",
+]
+
+[[package]]
+name = "qorion-transaction"
+version = "0.0.1"
+dependencies = [
+ "qorion-codec",
+ "qorion-crypto",
+ "qorion-crypto-provider-rust",
+ "qorion-hashing",
+ "qorion-merkle",
+ "qorion-primitives",
 ]
 
 [[package]]

@@ -3,9 +3,12 @@
 Open-source, research-driven blockchain infrastructure built around post-quantum cryptography
 and cryptographic agility, written in Rust.
 
-> **Status: Milestone M0 (foundations) + EXP-001 and EXP-001b (repeatability) runs.** What exists: an algorithm-independent
-> post-quantum cryptography SDK with two providers, a conformance/negative/differential test suite,
-> and the EXP-001 benchmark harness with one full run (`docs/experiments/EXP-001.md`). **No blockchain, node, network, consensus, token or testnet exists.**
+> **Status: Milestone M1 in progress** (M0 foundations, EXP-001 and EXP-001b done). What exists:
+> an algorithm-independent post-quantum cryptography SDK with two providers and a
+> conformance/negative/differential test suite; the EXP-001 benchmark harness and its results
+> (`docs/experiments/EXP-001.md`); and, from M1, the canonical codec, protocol hashing, Merkle
+> trees and the version-1 transaction format with signing, validation and replay checks
+> (RFC-0002). **No block, state, node, network, consensus, token or testnet exists.**
 > Nothing has been audited. QORION is not "quantum-proof"; it uses post-quantum
 > (quantum-resistant) algorithms standardised by NIST, implemented by third-party libraries.
 
@@ -35,6 +38,11 @@ Implementing a FIPS algorithm does not make anything FIPS validated; QORION make
 crates/qorion-crypto                 interfaces, identifiers, encodings, policies (no primitives)
 crates/qorion-crypto-provider-rust   RustCrypto + ed25519-dalek provider
 crates/qorion-crypto-provider-aws-lc AWS-LC provider (differential testing)
+crates/qorion-codec                  canonical binary encoding (ADR-0010)
+crates/qorion-hashing                domain-separated SHA3-256
+crates/qorion-merkle                 RFC 9162-shaped Merkle trees and inclusion proofs
+crates/qorion-primitives             chain id, account id, nonce, height, amount
+crates/qorion-transaction            transaction format v1 (RFC-0002)
 experiments/EXP-001-signature-benchmark   benchmark harness (binary `exp001`)
 docs/{architecture,adr,rfc,protocol,security,research,experiments,development}
 infrastructure/scripts/check.sh      all quality gates
@@ -54,7 +62,8 @@ cargo run --release -p qorion-exp001 -- run --profile full --out results/EXP-001
 ## Documentation
 
 Architecture `docs/architecture/` · decisions `docs/adr/` · hybrid design
-`docs/rfc/RFC-0001-hybrid-signatures.md` · encodings and identifiers `docs/protocol/` · threat
+`docs/rfc/RFC-0001-hybrid-signatures.md` · transaction format
+`docs/rfc/RFC-0002-transaction-format.md` · encodings and identifiers `docs/protocol/` · threat
 model `docs/security/threat-model.md` · provider survey `docs/research/` · EXP-001
 `docs/experiments/EXP-001.md` · `CONTRIBUTING.md` · `SECURITY.md` · `CHANGELOG.md`.
 
