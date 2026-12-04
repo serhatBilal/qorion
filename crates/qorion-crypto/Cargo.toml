@@ -1,0 +1,20 @@
+[package]
+name = "qorion-crypto"
+description = "Algorithm-independent cryptographic interfaces, identifiers, encodings and signature policies for QORION."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# Provider-independent conformance and negative test suite, run by every provider's tests.
+conformance = []
+
+[dependencies]
+sha3.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true

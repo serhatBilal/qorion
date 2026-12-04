@@ -1,0 +1,15 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: install cargo-audit and cargo-deny
+        run: cargo install --locked cargo-audit@0.23.0 cargo-deny@0.22.3
+      - name: checks
+        run: infrastructure/scripts/check.sh

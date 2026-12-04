@@ -1,0 +1,64 @@
+[workspace]
+resolver = "3"
+# Only the crates required by the current milestone (M0) exist. See docs/architecture/overview.md
+# for the intended structure and ROADMAP in README.md for when each crate is introduced.
+members = [
+    "crates/qorion-crypto",
+    "crates/qorion-crypto-provider-rust",
+    "crates/qorion-crypto-provider-aws-lc",
+    "experiments/EXP-001-signature-benchmark",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.97"
+license = "Apache-2.0"
+repository = "https://github.com/serhatBilal/qorion"
+publish = false
+
+[workspace.dependencies]
+qorion-crypto = { path = "crates/qorion-crypto" }
+qorion-crypto-provider-rust = { path = "crates/qorion-crypto-provider-rust" }
+qorion-crypto-provider-aws-lc = { path = "crates/qorion-crypto-provider-aws-lc" }
+
+# Cryptography (ADR-0004). Exact versions: cryptographic dependencies are upgraded deliberately.
+ed25519-dalek = { version = "=3.0.0", default-features = false, features = ["fast", "zeroize"] }
+ml-dsa = { version = "=0.1.2", default-features = false, features = ["alloc", "rand_core", "zeroize"] }
+slh-dsa = { version = "=0.2.0", features = ["zeroize"] }  # default features: upstream "alloc" alone does not build (needs pkcs8/alloc)
+ml-kem = { version = "=0.3.4", default-features = false, features = ["alloc", "zeroize"] }
+aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["aws-lc-sys", "alloc"] }
+sha3 = { version = "0.12", default-features = false }
+zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
+getrandom = { version = "0.4", features = ["sys_rng"] }
+rand_core = { version = "0.10", default-features = false }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+indexing_slicing = "warn"
+arithmetic_side_effects = "warn"
+cast_possible_truncation = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+
+[profile.release]
+debug = 1          # symbols for profiling; does not change generated code
+codegen-units = 1  # reproducible, comparable benchmark builds (ADR-0008)
+lto = "thin"
+panic = "unwind"
+
+[profile.bench]
+inherits = "release"
+
+# Optimise dependencies in dev/test builds: SLH-DSA signing is impractically slow unoptimised.
+# Workspace crates stay at the dev opt-level (debug assertions and overflow checks remain on).
+[profile.dev.package."*"]
+opt-level = 3

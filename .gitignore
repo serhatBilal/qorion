@@ -1,0 +1,5 @@
+/target/
+# local benchmark runs; publish selected runs deliberately under results/
+/results/local/
+*.pyc
+.env

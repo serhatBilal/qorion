@@ -1,0 +1,5 @@
+# Pinned for reproducible builds (ADR-0002). Repository-local: does not change the system default.
+[toolchain]
+channel = "1.97.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

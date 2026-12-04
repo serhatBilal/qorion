@@ -1,0 +1,46 @@
+# System architecture
+
+Status: M0. Only the cryptography SDK and the EXP-001 harness exist.
+
+## Products and boundaries
+
+* **Product B: QORION Cryptography SDK** (`qorion-crypto` + providers). Independently usable;
+  depends on no blockchain crate. Exists now.
+* **Product A: QORION Blockchain** (all other crates and apps). Depends on the SDK only through
+  the `qorion-crypto` traits and types, never on a concrete provider (the node binary chooses
+  the provider at start-up). Not started.
+
+Rules enforced by the dependency graph:
+1. `qorion-crypto` depends on no other QORION crate.
+2. Providers depend only on `qorion-crypto` (+ their implementation crates).
+3. Domain crates (transaction, block, state, consensus) depend on `qorion-crypto`, never on a
+   provider.
+4. Consensus-critical crates have no networking, storage or async runtime dependency;
+   consensus must be testable as a pure state machine.
+5. Experiments may depend on anything; nothing depends on experiments.
+
+## Current dependency graph (M0)
+
+```text
+qorion-exp001 (experiment binary)
+ ├── qorion-crypto-provider-rust ── qorion-crypto
+ │      └── ed25519-dalek, ml-dsa, slh-dsa, ml-kem, getrandom, rand_core, zeroize
+ ├── qorion-crypto-provider-aws-lc ── qorion-crypto
+ │      └── aws-lc-rs, zeroize
+ ├── qorion-crypto ── sha3, zeroize
+ └── serde, serde_json
+```
+
+## Intended structure and milestones
+
+| milestone | adds | exit criterion (summary) |
+|---|---|---|
+| **M0** (this) | `qorion-crypto`, two providers, EXP-001 harness, docs, ADRs | tests, lint, audit pass; harness runs |
+| M0.1 | EXP-001 execution and report | full profile run, report with tables and graphs |
+| M1 | `qorion-primitives`, `qorion-codec`, `qorion-hashing`, `qorion-merkle`, `qorion-transaction`; RFC-0002 transaction format; EXP-002, EXP-003 | canonical encoding fuzzed; signed transactions with replay protection |
+| M2 | `qorion-block`, `qorion-state`, `qorion-storage` (RocksDB evaluation), `qorion-runtime`, single-node `qorion-node`, `qorion-cli` | deterministic single-node chain, crash-recovery tests |
+| M3 | `qorion-network` (libp2p), permissioned multi-node devnet | block/tx propagation, message validation |
+| M4 | `qorion-consensus` (BFT research and implementation); EXP-004 | documented fault model, safety tests |
+| M5 | `qorion-api`, `qorion-explorer`, `qorion-faucet`, public testnet | external security review before any testnet claim |
+
+No token, mining, smart contracts or mainnet are planned in these milestones.

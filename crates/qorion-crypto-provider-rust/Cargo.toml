@@ -1,0 +1,25 @@
+[package]
+name = "qorion-crypto-provider-rust"
+description = "QORION cryptography provider backed by RustCrypto (ml-dsa, slh-dsa, ml-kem) and ed25519-dalek."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+qorion-crypto.workspace = true
+ed25519-dalek.workspace = true
+ml-dsa.workspace = true
+slh-dsa.workspace = true
+ml-kem.workspace = true
+getrandom.workspace = true
+rand_core.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+qorion-crypto = { workspace = true, features = ["conformance"] }
+
+[lints]
+workspace = true
