@@ -3,9 +3,9 @@
 Open-source, research-driven blockchain infrastructure built around post-quantum cryptography
 and cryptographic agility, written in Rust.
 
-> **Status: Milestone M0 (foundations).** What exists: an algorithm-independent post-quantum
-> cryptography SDK with two providers, a conformance/negative/differential test suite, and the
-> EXP-001 benchmark harness. **No blockchain, node, network, consensus, token or testnet exists.**
+> **Status: Milestone M0 (foundations) + first EXP-001 run.** What exists: an algorithm-independent
+> post-quantum cryptography SDK with two providers, a conformance/negative/differential test suite,
+> and the EXP-001 benchmark harness with one full run (`docs/experiments/EXP-001.md`). **No blockchain, node, network, consensus, token or testnet exists.**
 > Nothing has been audited. QORION is not "quantum-proof"; it uses post-quantum
 > (quantum-resistant) algorithms standardised by NIST, implemented by third-party libraries.
 

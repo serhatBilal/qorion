@@ -1,5 +1,13 @@
 # Changelog
 
+## M0.1: EXP-001 first full run (unreleased)
+
+### Added
+* `results/EXP-001/2026-12-04`: full-profile run (raw samples, summaries, report, SVG charts).
+* EXP-001 analysis and hypothesis evaluation in `docs/experiments/EXP-001.md`.
+* Harness: SVG dot-plot charts; environment recorded before the output directory is created.
+* Research: GitHub repository advisories and upstream test vectors for the crypto dependencies.
+
 ## 0.0.1: M0 foundations (unreleased)
 
 ### Added

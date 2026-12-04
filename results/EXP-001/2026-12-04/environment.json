@@ -1,0 +1,68 @@
+{
+  "cpu_model": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+  "logical_cpus": 12,
+  "mem_total_kib": 16218268,
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-44-generic",
+  "cpu_governor": "powersave",
+  "intel_no_turbo": "0",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14); binary: rustc; commit-hash: 8bab26f4f68e0e26f0bb7960be334d5b520ea452; commit-date: 2026-07-14; host: x86_64-unknown-linux-gnu; release: 1.97.1; LLVM version: 22.1.6;",
+  "build_profile": "release",
+  "opt_level": "3",
+  "target": "x86_64-unknown-linux-gnu",
+  "debug_assertions": false,
+  "git_commit": "ebd32280ced8d9e0ae60c4eb8fe2ed36f9fa68c8",
+  "git_dirty": false,
+  "providers": [
+    [
+      "rustcrypto",
+      "ed25519-dalek 3.0.0; ml-dsa 0.1.2; slh-dsa 0.2.0; ml-kem 0.3.4"
+    ],
+    [
+      "aws-lc",
+      "aws-lc-rs 1.19.0 (aws-lc-sys, non-FIPS)"
+    ]
+  ],
+  "dependency_versions": [
+    [
+      "aws-lc-rs",
+      "1.19.0"
+    ],
+    [
+      "aws-lc-sys",
+      "0.47.0"
+    ],
+    [
+      "curve25519-dalek",
+      "5.1.0"
+    ],
+    [
+      "ed25519-dalek",
+      "3.0.0"
+    ],
+    [
+      "getrandom",
+      "0.4.3"
+    ],
+    [
+      "ml-dsa",
+      "0.1.2"
+    ],
+    [
+      "ml-kem",
+      "0.3.4"
+    ],
+    [
+      "sha2",
+      "0.11.3"
+    ],
+    [
+      "sha3",
+      "0.12.0"
+    ],
+    [
+      "slh-dsa",
+      "0.2.0"
+    ]
+  ]
+}
