@@ -22,6 +22,7 @@ members = [
     "experiments/bench-common",
     "experiments/EXP-001-signature-benchmark",
     "experiments/EXP-003-transaction-overhead",
+    "experiments/EXP-005-state-commitment",
 ]
 
 [workspace.package]
