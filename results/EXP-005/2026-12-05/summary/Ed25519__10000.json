@@ -1,0 +1,102 @@
+{
+  "policy": "Ed25519",
+  "n": 10000,
+  "transfers": 5000,
+  "full_block": false,
+  "changed_accounts": 10000,
+  "reps": 15,
+  "root_full": {
+    "n": 15,
+    "mean_ns": 14579900.066666666,
+    "sd_ns": 974886.8910342857,
+    "min_ns": 14036504,
+    "median_ns": 14200308.0,
+    "p95_ns": null,
+    "p99_ns": null,
+    "max_ns": 17720022,
+    "ops_per_sec": 68.5875757328579
+  },
+  "exec_block": {
+    "n": 15,
+    "mean_ns": 229214165.86666667,
+    "sd_ns": 4537397.210643358,
+    "min_ns": 224997812,
+    "median_ns": 227009248.0,
+    "p95_ns": null,
+    "p99_ns": null,
+    "max_ns": 238571920,
+    "ops_per_sec": 4.362732103484815
+  },
+  "exec_no_root": {
+    "n": 15,
+    "mean_ns": 212037910.2,
+    "sd_ns": 1063655.9723851506,
+    "min_ns": 210813312,
+    "median_ns": 211823922.0,
+    "p95_ns": null,
+    "p99_ns": null,
+    "max_ns": 214357141,
+    "ops_per_sec": 4.716137784308346
+  },
+  "leafcache_root": {
+    "n": 15,
+    "mean_ns": 14588705.2,
+    "sd_ns": 113848.91484908534,
+    "min_ns": 14489348,
+    "median_ns": 14534805.0,
+    "p95_ns": null,
+    "p99_ns": null,
+    "max_ns": 14787017,
+    "ops_per_sec": 68.54617913589755
+  },
+  "nodes_only": {
+    "n": 15,
+    "mean_ns": 3979601.6666666665,
+    "sd_ns": 50994.86264974803,
+    "min_ns": 3950809,
+    "median_ns": 3951128.0,
+    "p95_ns": null,
+    "p99_ns": null,
+    "max_ns": 4097799,
+    "ops_per_sec": 251.28143059544067
+  },
+  "node_hash_ns": 395.1523152315232,
+  "model_incremental_ns": 55321324.132413246,
+  "snapshot_bytes": 1050004,
+  "predicted_snapshot_bytes": 1050004,
+  "snapshot_encode": {
+    "n": 3,
+    "mean_ns": 1232822.3333333333,
+    "sd_ns": 110026.78135950961,
+    "min_ns": 1149658,
+    "median_ns": 1191226.0,
+    "p95_ns": null,
+    "p99_ns": null,
+    "max_ns": 1357583,
+    "ops_per_sec": 811.1468886973981
+  },
+  "snapshot_write_sync": {
+    "n": 3,
+    "mean_ns": 4092265.0,
+    "sd_ns": 674840.5123679223,
+    "min_ns": 3445061,
+    "median_ns": 4040028.0,
+    "p95_ns": null,
+    "p99_ns": null,
+    "max_ns": 4791706,
+    "ops_per_sec": 244.36345153600757
+  },
+  "snapshot_decode": {
+    "n": 3,
+    "mean_ns": 8229789.333333333,
+    "sd_ns": 873637.2095774843,
+    "min_ns": 7682581,
+    "median_ns": 7769456.0,
+    "p95_ns": null,
+    "p99_ns": null,
+    "max_ns": 9237331,
+    "ops_per_sec": 121.50979320329301
+  },
+  "rss_state_kib": 6304,
+  "mem_bytes_per_account": 645.5296
+}

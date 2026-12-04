@@ -15,6 +15,10 @@
   removed, and `TransactionBody::sign` no longer requires the signer's key to match the sender.
 
 ### Added
+* EXP-005 (state commitment cost): hypotheses registered before the run; harness `exp005`;
+  results `results/EXP-005/2026-12-05/`. The O(n) state root dominates post-quantum block
+  validation from about 2 100 accounts (98 % at 100k ML-DSA-65 accounts); a leaf cache would
+  give 17×; H3 partly rejected (Ed25519 2.8× vs ≥ 3× predicted).
 * RFC-0003: block format, account state, genesis, deterministic state transition, key rotation.
 * `qorion-transaction`: `RotateKey` payload (tag `0x0003`).
 * `qorion-block`: block header and block v1, canonical encoding, block id, transaction root.

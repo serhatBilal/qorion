@@ -50,8 +50,10 @@ network, consensus or storage exists yet; their threat models are added with tho
 * **Migration window**: an account whose current algorithm is broken can be taken over by a
   forged `RotateKey`; rotation protects only accounts that rotate before forgery is feasible.
   Pre-rotation (KERI-style) or recovery is open research (RFC-0003 §5).
-* **State commitment scaling**: the state root is recomputed over all accounts per block
-  (O(n)); not measured; adequate only for small states.
+* **State commitment scaling** (EXP-005): the O(n) state root dominates block validation
+  from about 2 000 ML-DSA-65 accounts (98 % at 100k). An attacker who can create accounts
+  cheaply (no fees yet) can slow every node linearly. A leaf cache and, for large states, a
+  commitment with stable positions are required before any public network.
 * **Provider coverage per chain**: a node's provider must support every policy the chain
   allows (AWS-LC has no SLH-DSA); not yet enforced at start-up (no node yet).
 * **Side channels**: no constant-time verification of our code or of the providers. Upstream

@@ -61,8 +61,11 @@ The root commits to every account's id, key, nonce and balance, in an order ever
 on. The leaf preimage (32 bytes) is shorter than any signed transaction (at least 191 bytes),
 so a state leaf cannot be confused with a transaction leaf.
 
-Limitation: the root is recomputed from all accounts on every block, O(n). That is enough for
-a single-node chain with thousands of accounts, but not for a large state. An incremental
+Limitation: the root is recomputed from all accounts on every block, O(n). EXP-005 measured
+it. It becomes the larger part of single-thread block execution from about 2 100 ML-DSA-65
+accounts, and takes 98 % (0.78 s per full block) at 100k. A node-side leaf cache, which does
+not change the root, cuts that to 44 ms. Large states need a commitment with stable positions
+(O(k log n), modelled at about 5 ms per block at 1M accounts). An incremental
 authenticated structure (a sparse Merkle tree, or a Jellyfish-style tree) is a later decision
 and must be measured first (EXP to be registered). Non-membership proofs are possible in
 principle (adjacent leaves in the sorted list), but none are defined yet.

@@ -1,0 +1,72 @@
+[
+  {
+    "job": "Ed25519__1000",
+    "samples": 9,
+    "busy_khz_median": 4400006,
+    "busy_khz_p1": 3289935,
+    "busy_khz_max": 4500004,
+    "temp_c_max": 84.0,
+    "core_throttle_events": 0,
+    "package_throttle_events": 0
+  },
+  {
+    "job": "Ed25519__10000",
+    "samples": 82,
+    "busy_khz_median": 4496643,
+    "busy_khz_p1": 4304354,
+    "busy_khz_max": 4500019,
+    "temp_c_max": 92.0,
+    "core_throttle_events": 0,
+    "package_throttle_events": 0
+  },
+  {
+    "job": "Ed25519__100000",
+    "samples": 158,
+    "busy_khz_median": 4496102,
+    "busy_khz_p1": 4325994,
+    "busy_khz_max": 4500025,
+    "temp_c_max": 94.0,
+    "core_throttle_events": 44,
+    "package_throttle_events": 22
+  },
+  {
+    "job": "Ed25519__1000000",
+    "samples": 506,
+    "busy_khz_median": 4498570,
+    "busy_khz_p1": 4252644,
+    "busy_khz_max": 4500048,
+    "temp_c_max": 95.0,
+    "core_throttle_events": 430,
+    "package_throttle_events": 215
+  },
+  {
+    "job": "ML-DSA-65__1000",
+    "samples": 14,
+    "busy_khz_median": 4496845,
+    "busy_khz_p1": 4399998,
+    "busy_khz_max": 4500026,
+    "temp_c_max": 94.0,
+    "core_throttle_events": 78,
+    "package_throttle_events": 39
+  },
+  {
+    "job": "ML-DSA-65__10000",
+    "samples": 45,
+    "busy_khz_median": 4499979,
+    "busy_khz_p1": 3887227,
+    "busy_khz_max": 4500018,
+    "temp_c_max": 95.0,
+    "core_throttle_events": 182,
+    "package_throttle_events": 91
+  },
+  {
+    "job": "ML-DSA-65__100000",
+    "samples": 359,
+    "busy_khz_median": 4497073,
+    "busy_khz_p1": 4299998,
+    "busy_khz_max": 4501174,
+    "temp_c_max": 96.0,
+    "core_throttle_events": 2520,
+    "package_throttle_events": 1260
+  }
+]
