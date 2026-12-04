@@ -26,11 +26,39 @@ source and changelogs from the downloaded packages, `cargo audit` against the Ru
 * ML-KEM-768 interoperates in both directions between `ml-kem` and `aws-lc-rs`.
 * `cargo audit`: no advisories for the 69 locked crates on 2026-12-04.
 
+## Security advisories (GitHub repository advisories, checked 2026-12-04)
+
+| advisory | component | affected | fixed | QORION version | status |
+|---|---|---|---|---|---|
+| GHSA-hcp2-x6j4-29j7 (CVE-2026-22705) timing side-channel in ML-DSA decomposition | `ml-dsa` | < 0.1.0-rc.2 | 0.1.0-rc.3 | 0.1.2 | not affected |
+| GHSA-5x2r-hc65-25f9 (CVE-2026-24850) verification accepts repeated hint indices (malleability) | `ml-dsa` | ≤ 0.1.0-rc.3 | 0.1.0-rc.4 | 0.1.2 | not affected |
+| GHSA-h37v-hp6w-2pp8 UseHint off-by-two when r0 = 0 | `ml-dsa` | ≤ 0.1.0-rc.4 | 0.1.0-rc.5 | 0.1.2 | not affected |
+| GHSA-xv35-xp83-5wrf out-of-bounds write, padded block cipher decryption | `aws-lc-rs`/`aws-lc-sys` | aws-lc-sys < 0.45.0 | 0.45.0 | aws-lc-sys 0.47.0 | not affected (component unused) |
+| 2026-03 AWS-LC advisories (PKCS7_verify, X.509 name constraints, CRL scope, AES-CCM timing) | AWS-LC | older releases | — | 1.19.0 / 0.47.0 | components unused by QORION |
+
+No repository advisories were listed for RustCrypto/KEMs (`ml-kem`) or curve25519-dalek
+(`ed25519-dalek`). Three `ml-dsa` verification/side-channel bugs fixed in January 2026 show that
+the ML-DSA implementations are young: version pinning and advisory monitoring are required, and
+the differential tests should be extended with the regression cases (repeated hint indices).
+
+## Test vectors used upstream (repository contents, checked 2026-12-04; not re-run by QORION)
+
+| crate | vectors in the upstream test suite |
+|---|---|
+| `ml-dsa` | NIST ACVP `key-gen.json`, `sig-gen.json`, `sig-ver.json`; Wycheproof; proptests |
+| `slh-dsa` | NIST ACVP keygen/sig/ver; known-answer tests |
+| `ml-kem` | NIST ACVP `key-gen.json`, `encap-decap.json`; Wycheproof |
+| `ed25519-dalek` | RFC 8032 vectors; `validation_criteria.rs` (edge cases from *Taming the many EdDSAs*) |
+| `aws-lc-rs` / AWS-LC | not inspected in M0 |
+
+The published crates exclude these files, so `cargo test` of QORION does not run them. Running
+the ACVP and Wycheproof vectors through QORION's provider interfaces is a planned task.
+
 ## Not yet done (required before a production choice)
 * Review FIPS 203/204/205 errata and NIST implementation guidance; check each provider against it.
 * Run NIST ACVP vectors and Wycheproof vectors against each provider through QORION's interface.
 * Constant-time analysis (e.g. dudect-style tests) of the selected implementations.
-* Track upstream security advisories (GitHub advisories of RustCrypto/signatures, aws-lc).
+* Automate upstream advisory monitoring (GitHub repository advisories are not all in RustSec).
 
 ## References
 * NIST FIPS 203, *Module-Lattice-Based Key-Encapsulation Mechanism Standard*, Aug 2024. https://csrc.nist.gov/pubs/fips/203/final
