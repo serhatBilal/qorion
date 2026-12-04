@@ -15,6 +15,8 @@
   removed, and `TransactionBody::sign` no longer requires the signer's key to match the sender.
 
 ### Added
+* `qorion-state` leaf cache (node-side, root unchanged): a full ML-DSA-65 block at 100k
+  accounts executes in 63 ms instead of 779 ms (EXP-005 follow-up); interior nodes remain O(n).
 * EXP-005 (state commitment cost): hypotheses registered before the run; harness `exp005`;
   results `results/EXP-005/2026-12-05/`. The O(n) state root dominates post-quantum block
   validation from about 2 100 accounts (98 % at 100k ML-DSA-65 accounts); a leaf cache would

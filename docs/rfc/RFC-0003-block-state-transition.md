@@ -64,7 +64,7 @@ so a state leaf cannot be confused with a transaction leaf.
 Limitation: the root is recomputed from all accounts on every block, O(n). EXP-005 measured
 it. It becomes the larger part of single-thread block execution from about 2 100 ML-DSA-65
 accounts, and takes 98 % (0.78 s per full block) at 100k. A node-side leaf cache, which does
-not change the root, cuts that to 44 ms. Large states need a commitment with stable positions
+not change the root and is now implemented, cuts the block to 63 ms (the root to 42 ms). Large states need a commitment with stable positions
 (O(k log n), modelled at about 5 ms per block at 1M accounts). An incremental
 authenticated structure (a sparse Merkle tree, or a Jellyfish-style tree) is a later decision
 and must be measured first (EXP to be registered). Non-membership proofs are possible in
