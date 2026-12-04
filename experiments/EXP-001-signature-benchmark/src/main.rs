@@ -25,6 +25,7 @@
 )]
 
 mod bench;
+mod charts;
 mod env;
 mod report;
 mod stats;
@@ -109,15 +110,16 @@ fn cmd_run(args: &Args) -> Result<(), String> {
             out.display()
         ));
     }
-    std::fs::create_dir_all(out.join("summary")).map_err(|e| e.to_string())?;
-    std::fs::create_dir_all(out.join("raw")).map_err(|e| e.to_string())?;
-
+    // Record the environment before creating the output directory, so that a run inside the
+    // repository reports the state of the checked-out tree, not its own output.
     let infos = PROVIDERS
         .iter()
         .filter_map(|p| provider(p))
         .map(|p| (p.name().to_string(), p.backend_versions().to_string()))
         .collect();
     let environment = env::collect(infos);
+    std::fs::create_dir_all(out.join("summary")).map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(out.join("raw")).map_err(|e| e.to_string())?;
     write_json(&out.join("environment.json"), &environment)?;
 
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;

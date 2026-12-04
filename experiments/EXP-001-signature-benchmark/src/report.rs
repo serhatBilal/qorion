@@ -4,6 +4,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use crate::bench::WorkerResult;
+use crate::charts::{Plot, Row, dot_plot};
 
 fn us(ns: f64) -> String {
     if ns >= 1e6 {
@@ -189,5 +190,148 @@ pub fn write(dir: &Path) -> Result<(), String> {
             ratio
         );
     }
+    let charts = write_charts(dir, &results)?;
+    let _ = writeln!(s, "\n## Charts\n");
+    for (file, caption) in charts {
+        let _ = writeln!(s, "![{caption}](charts/{file})\n");
+    }
     std::fs::write(dir.join("report.md"), s).map_err(|e| e.to_string())
+}
+
+const SCHEME_ORDER: [&str; 5] = [
+    "Ed25519",
+    "ML-DSA-65",
+    "Ed25519+ML-DSA-65",
+    "SLH-DSA-SHA2-192f",
+    "SLH-DSA-SHA2-192s",
+];
+const PROVIDER_ORDER: [&str; 2] = ["rustcrypto", "aws-lc"];
+
+fn fmt_time(ns: f64) -> String {
+    if ns >= 1e9 {
+        format!("{:.3} s", ns / 1e9)
+    } else if ns >= 1e6 {
+        format!("{:.3} ms", ns / 1e6)
+    } else if ns >= 1e3 {
+        format!("{:.3} µs", ns / 1e3)
+    } else {
+        format!("{ns:.0} ns")
+    }
+}
+
+fn fmt_count(v: f64) -> String {
+    if v >= 1e6 {
+        format!("{:.3}M", v / 1e6)
+    } else if v >= 1e3 {
+        format!("{:.3}k", v / 1e3)
+    } else {
+        format!("{v:.3}")
+    }
+}
+
+fn latency_rows(results: &[WorkerResult], op: &str, payload: usize) -> Vec<Row> {
+    SCHEME_ORDER
+        .iter()
+        .map(|scheme| Row {
+            label: (*scheme).to_string(),
+            values: PROVIDER_ORDER
+                .iter()
+                .enumerate()
+                .filter_map(|(i, prov)| {
+                    results
+                        .iter()
+                        .find(|r| r.scheme == *scheme && r.provider == *prov)?
+                        .series
+                        .iter()
+                        .find(|x| x.layer == "policy" && x.op == op && x.payload_bytes == payload)
+                        .map(|x| (i, x.summary.median_ns))
+                })
+                .collect(),
+        })
+        .filter(|r| !r.values.is_empty())
+        .collect()
+}
+
+fn write_charts(dir: &Path, results: &[WorkerResult]) -> Result<Vec<(String, String)>, String> {
+    let cdir = dir.join("charts");
+    std::fs::create_dir_all(&cdir).map_err(|e| e.to_string())?;
+    let mut out = Vec::new();
+    let mut emit = |file: &str, caption: &str, svg: String| -> Result<(), String> {
+        std::fs::write(cdir.join(file), svg).map_err(|e| e.to_string())?;
+        out.push((file.to_string(), caption.to_string()));
+        Ok(())
+    };
+    for (op, payload, title) in [
+        ("keygen", 0, "Key generation latency (median)"),
+        ("sign", 1024, "Signing latency, 1 KiB payload (median)"),
+        (
+            "verify",
+            1024,
+            "Verification latency, 1 KiB payload (median)",
+        ),
+    ] {
+        let svg = dot_plot(&Plot {
+            title,
+            subtitle: "Policy layer, single thread. Lower is better.",
+            unit: "time per operation",
+            series: &PROVIDER_ORDER,
+            rows: latency_rows(results, op, payload),
+            fmt: fmt_time,
+        });
+        emit(&format!("{op}_{payload}.svg"), title, svg)?;
+    }
+    let size_rows = SCHEME_ORDER
+        .iter()
+        .filter_map(|scheme| {
+            let r = results.iter().find(|r| r.scheme == *scheme)?;
+            let pk: usize = r.sizes.public_keys.iter().map(|x| x.1).sum();
+            let sig: usize = r.sizes.signatures.iter().map(|x| x.1).sum();
+            Some(Row {
+                label: (*scheme).to_string(),
+                values: vec![(0, pk as f64), (1, sig as f64)],
+            })
+        })
+        .collect();
+    emit(
+        "sizes.svg",
+        "Public key and signature sizes",
+        dot_plot(&Plot {
+            title: "Public key and signature sizes (all components)",
+            subtitle: "Raw algorithm encodings, from FIPS 204/205 and RFC 8032 sizes.",
+            unit: "bytes",
+            series: &["public key", "signature"],
+            rows: size_rows,
+            fmt: |v| format!("{v:.0} B"),
+        }),
+    )?;
+    let par_rows = SCHEME_ORDER
+        .iter()
+        .map(|scheme| Row {
+            label: (*scheme).to_string(),
+            values: PROVIDER_ORDER
+                .iter()
+                .enumerate()
+                .filter_map(|(i, prov)| {
+                    let r = results
+                        .iter()
+                        .find(|r| r.scheme == *scheme && r.provider == *prov)?;
+                    r.parallel.as_ref().map(|p| (i, p.verifications_per_sec))
+                })
+                .collect(),
+        })
+        .filter(|r: &Row| !r.values.is_empty())
+        .collect();
+    emit(
+        "parallel_verify.svg",
+        "Multi-threaded verification throughput",
+        dot_plot(&Plot {
+            title: "Verification throughput, all logical CPUs, 1 KiB payload",
+            subtitle: "Policy layer. Higher is better.",
+            unit: "verifications per second",
+            series: &PROVIDER_ORDER,
+            rows: par_rows,
+            fmt: fmt_count,
+        }),
+    )?;
+    Ok(out)
 }
