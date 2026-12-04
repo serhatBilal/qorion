@@ -1,0 +1,16 @@
+[package]
+name = "qorion-bench-common"
+description = "Measurement support shared by QORION experiments: statistics, environment record, CPU frequency monitoring, SVG charts."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Benchmark output only (non-consensus data, ADR-0005 permits serde here).
+serde = { version = "1.0", features = ["derive"] }
+
+[lints]
+workspace = true

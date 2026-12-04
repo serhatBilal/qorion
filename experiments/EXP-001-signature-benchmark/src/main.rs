@@ -27,13 +27,11 @@
 )]
 
 mod bench;
-mod charts;
 mod compare;
-mod cpufreq;
-mod env;
 mod report;
 mod sigvar;
-mod stats;
+
+use qorion_bench_common::{cpufreq, env};
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};

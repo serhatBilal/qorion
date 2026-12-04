@@ -11,17 +11,17 @@ fn main() {
         .and_then(|o| String::from_utf8(o.stdout).ok())
         .unwrap_or_default()
         .replace('\n', "; ");
-    println!("cargo:rustc-env=EXP001_RUSTC={version}");
+    println!("cargo:rustc-env=QORION_BENCH_RUSTC={version}");
     println!(
-        "cargo:rustc-env=EXP001_PROFILE={}",
+        "cargo:rustc-env=QORION_BENCH_PROFILE={}",
         std::env::var("PROFILE").unwrap_or_default()
     );
     println!(
-        "cargo:rustc-env=EXP001_OPT_LEVEL={}",
+        "cargo:rustc-env=QORION_BENCH_OPT_LEVEL={}",
         std::env::var("OPT_LEVEL").unwrap_or_default()
     );
     println!(
-        "cargo:rustc-env=EXP001_TARGET={}",
+        "cargo:rustc-env=QORION_BENCH_TARGET={}",
         std::env::var("TARGET").unwrap_or_default()
     );
     println!("cargo:rerun-if-changed=build.rs");

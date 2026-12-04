@@ -4,7 +4,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use crate::bench::WorkerResult;
-use crate::charts::{Plot, Row, dot_plot};
+use qorion_bench_common::charts::{Plot, Row, dot_plot};
 
 fn us(ns: f64) -> String {
     if ns >= 1e6 {

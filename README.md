@@ -43,7 +43,9 @@ crates/qorion-hashing                domain-separated SHA3-256
 crates/qorion-merkle                 RFC 9162-shaped Merkle trees and inclusion proofs
 crates/qorion-primitives             chain id, account id, nonce, height, amount
 crates/qorion-transaction            transaction format v1 (RFC-0002)
-experiments/EXP-001-signature-benchmark   benchmark harness (binary `exp001`)
+experiments/EXP-001-signature-benchmark   signature benchmark harness (binary `exp001`)
+experiments/EXP-003-transaction-overhead  transaction/block overhead harness (binary `exp003`)
+experiments/bench-common             statistics, environment record, frequency monitoring
 docs/{architecture,adr,rfc,protocol,security,research,experiments,development}
 infrastructure/scripts/check.sh      all quality gates
 ```

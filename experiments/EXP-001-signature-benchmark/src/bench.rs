@@ -14,8 +14,8 @@ use qorion_crypto::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::env;
-use crate::stats::{Summary, summarize};
+use qorion_bench_common::env;
+use qorion_bench_common::stats::{Summary, summarize};
 
 /// Measurement profile.
 #[derive(Debug, Clone, Copy, Serialize)]

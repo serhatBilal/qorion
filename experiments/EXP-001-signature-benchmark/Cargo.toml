@@ -13,6 +13,7 @@ name = "exp001"
 path = "src/main.rs"
 
 [dependencies]
+qorion-bench-common = { path = "../bench-common" }
 qorion-crypto.workspace = true
 qorion-crypto-provider-rust.workspace = true
 qorion-crypto-provider-aws-lc.workspace = true

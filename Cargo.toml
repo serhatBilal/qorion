@@ -11,7 +11,9 @@ members = [
     "crates/qorion-transaction",
     "crates/qorion-crypto-provider-rust",
     "crates/qorion-crypto-provider-aws-lc",
+    "experiments/bench-common",
     "experiments/EXP-001-signature-benchmark",
+    "experiments/EXP-003-transaction-overhead",
 ]
 
 [workspace.package]
