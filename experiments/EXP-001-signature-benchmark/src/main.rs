@@ -1,9 +1,10 @@
 //! EXP-001 harness: post-quantum signature performance and hybrid evaluation.
 //!
 //! ```text
-//! exp001 run    --profile smoke|quick|full --out DIR [--allow-debug]
+//! exp001 run    --profile smoke|quick|full --out DIR [--allow-debug] [--require-fixed-frequency]
 //! exp001 worker --provider rustcrypto|aws-lc --scheme <policy> --profile P --out DIR
 //! exp001 report --in DIR
+//! exp001 compare --out DIR RUN_DIR RUN_DIR [...]
 //! ```
 //!
 //! `run` records the environment, then starts one `worker` process per (provider, scheme) and
@@ -26,6 +27,8 @@
 
 mod bench;
 mod charts;
+mod compare;
+mod cpufreq;
 mod env;
 mod report;
 mod stats;
@@ -75,7 +78,7 @@ impl Args {
 fn main() -> ExitCode {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let Some((cmd, rest)) = argv.split_first() else {
-        eprintln!("usage: exp001 run|worker|report ...");
+        eprintln!("usage: exp001 run|worker|report|compare ...");
         return ExitCode::from(2);
     };
     let args = Args(rest.to_vec());
@@ -86,6 +89,7 @@ fn main() -> ExitCode {
             .get("--in")
             .ok_or_else(|| "--in DIR required".to_string())
             .and_then(|d| report::write(Path::new(d))),
+        "compare" => cmd_compare(rest),
         other => Err(format!("unknown command {other}")),
     };
     match result {
@@ -118,6 +122,12 @@ fn cmd_run(args: &Args) -> Result<(), String> {
         .map(|p| (p.name().to_string(), p.backend_versions().to_string()))
         .collect();
     let environment = env::collect(infos);
+    if args.flag("--require-fixed-frequency") && !environment.cpu_frequency.fixed_frequency {
+        return Err(format!(
+            "CPU frequency is not fixed ({:?}, no_turbo {:?}): see infrastructure/scripts/cpufreq-pin.sh",
+            environment.cpu_frequency.per_cpu_settings, environment.cpu_frequency.no_turbo
+        ));
+    }
     std::fs::create_dir_all(out.join("summary")).map_err(|e| e.to_string())?;
     std::fs::create_dir_all(out.join("raw")).map_err(|e| e.to_string())?;
     write_json(&out.join("environment.json"), &environment)?;
@@ -132,8 +142,10 @@ fn cmd_run(args: &Args) -> Result<(), String> {
             }
         }
     }
+    let mut monitor = cpufreq::Monitor::start();
     for (p, s) in &jobs {
         println!("[exp001] {p} / {s} ({} profile)", profile.name);
+        monitor.begin(file_stem(p, s));
         let status = Command::new(&exe)
             .args([
                 "worker",
@@ -148,13 +160,31 @@ fn cmd_run(args: &Args) -> Result<(), String> {
             .arg(&out)
             .status()
             .map_err(|e| e.to_string())?;
+        monitor.end();
         if !status.success() {
             return Err(format!("worker {p}/{s} failed: {status}"));
         }
     }
+    let freq = monitor
+        .finish(&out.join("raw").join("cpufreq.csv"))
+        .map_err(|e| e.to_string())?;
+    write_json(&out.join("summary").join("cpufreq.json"), &freq)?;
     report::write(&out)?;
     println!("[exp001] done: {}", out.join("report.md").display());
     Ok(())
+}
+
+fn cmd_compare(rest: &[String]) -> Result<(), String> {
+    let (Some(flag), Some(out), runs) =
+        (rest.first(), rest.get(1), rest.get(2..).unwrap_or_default())
+    else {
+        return Err("usage: exp001 compare --out DIR RUN_DIR RUN_DIR [...]".into());
+    };
+    if flag != "--out" {
+        return Err("usage: exp001 compare --out DIR RUN_DIR RUN_DIR [...]".into());
+    }
+    let dirs: Vec<&Path> = runs.iter().map(Path::new).collect();
+    compare::write(&dirs, Path::new(out))
 }
 
 fn cmd_worker(args: &Args) -> Result<(), String> {

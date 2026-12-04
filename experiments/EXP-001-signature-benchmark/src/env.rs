@@ -13,6 +13,9 @@ pub struct Environment {
     pub kernel: String,
     pub cpu_governor: Option<String>,
     pub intel_no_turbo: Option<String>,
+    pub cpu_frequency: crate::cpufreq::FreqConfig,
+    /// Thermal-throttle event counters (core, package) since boot, at the start of the run.
+    pub throttle_counts_at_start: (u64, u64),
     pub rustc: &'static str,
     pub build_profile: &'static str,
     pub opt_level: &'static str,
@@ -59,6 +62,8 @@ pub fn collect(providers: Vec<(String, String)>) -> Environment {
         kernel: read("/proc/sys/kernel/osrelease").unwrap_or_else(|| "unknown".into()),
         cpu_governor: read("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"),
         intel_no_turbo: read("/sys/devices/system/cpu/intel_pstate/no_turbo"),
+        cpu_frequency: crate::cpufreq::config(),
+        throttle_counts_at_start: crate::cpufreq::throttle_counts(),
         rustc: env!("EXP001_RUSTC"),
         build_profile: env!("EXP001_PROFILE"),
         opt_level: env!("EXP001_OPT_LEVEL"),

@@ -24,7 +24,10 @@ pub fn load(dir: &Path) -> Result<Vec<WorkerResult>, String> {
         .map_err(|e| e.to_string())?
         .filter_map(Result::ok)
         .map(|e| e.path())
-        .filter(|p| p.file_name().is_some_and(|n| n != "baseline.json"))
+        .filter(|p| {
+            p.file_name()
+                .is_some_and(|n| n != "baseline.json" && n != "cpufreq.json")
+        })
         .collect();
     paths.sort();
     for p in paths {
@@ -189,6 +192,40 @@ pub fn write(dir: &Path) -> Result<(), String> {
             r.peak_rss_kib.map_or("n/a".into(), |v| v.to_string()),
             ratio
         );
+    }
+    if let Ok(text) = std::fs::read_to_string(dir.join("summary").join("cpufreq.json"))
+        && let Ok(rows) = serde_json::from_str::<Vec<serde_json::Value>>(&text)
+    {
+        let _ = writeln!(s, "\n## CPU frequency and thermal throttling\n");
+        let _ = writeln!(
+            s,
+            "Sampled every 100 ms from sysfs while each worker ran (`raw/cpufreq.csv`). Busiest-CPU frequency = maximum of `scaling_cur_freq` over CPUs in a sample. Throttle events = increase of the kernel's thermal-throttle counters (core: summed over CPUs) during the worker.\n"
+        );
+        let _ = writeln!(
+            s,
+            "| worker | samples | busiest CPU median (MHz) | p1 (MHz) | max (MHz) | max pkg temp (°C) | core throttle events | package throttle events |"
+        );
+        let _ = writeln!(s, "|---|---:|---:|---:|---:|---:|---:|---:|");
+        for r in rows {
+            let mhz = |k: &str| {
+                r[k].as_u64()
+                    .map_or("n/a".into(), |v| (v / 1000).to_string())
+            };
+            let _ = writeln!(
+                s,
+                "| {} | {} | {} | {} | {} | {} | {} | {} |",
+                r["job"].as_str().unwrap_or("?"),
+                r["samples"],
+                mhz("busy_khz_median"),
+                mhz("busy_khz_p1"),
+                mhz("busy_khz_max"),
+                r["temp_c_max"]
+                    .as_f64()
+                    .map_or("n/a".into(), |t| format!("{t:.0}")),
+                r["core_throttle_events"],
+                r["package_throttle_events"]
+            );
+        }
     }
     let charts = write_charts(dir, &results)?;
     let _ = writeln!(s, "\n## Charts\n");
