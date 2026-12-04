@@ -182,4 +182,5 @@ an ordered map. The state root is O(accounts) per block (§3); its cost is not y
 * Account creation without a sponsor; proof of possession under a fee model.
 * Pre-rotation or recovery for accounts whose algorithm is broken (§5.2).
 * Header version 2 with consensus fields (M4).
-* Storage format, crash recovery and the single-node binary: the rest of M2.
+* ~~Storage format, crash recovery and the single-node binary~~: done, not consensus
+  (`docs/development/storage.md`, ADR-0012).

@@ -1,0 +1,24 @@
+[package]
+name = "qorion-node"
+description = "QORION single-node chain: durable block production and import, crash recovery by snapshot + replay."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+qorion-block.workspace = true
+qorion-crypto.workspace = true
+qorion-runtime.workspace = true
+qorion-state.workspace = true
+qorion-storage.workspace = true
+qorion-transaction.workspace = true
+
+[dev-dependencies]
+qorion-crypto-provider-rust.workspace = true
+qorion-primitives.workspace = true
+
+[lints]
+workspace = true

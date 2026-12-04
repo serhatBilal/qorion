@@ -386,6 +386,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "qorion-cli"
+version = "0.0.1"
+dependencies = [
+ "qorion-block",
+ "qorion-codec",
+ "qorion-crypto",
+ "qorion-crypto-provider-aws-lc",
+ "qorion-crypto-provider-rust",
+ "qorion-node",
+ "qorion-primitives",
+ "qorion-runtime",
+ "qorion-transaction",
+ "zeroize",
+]
+
+[[package]]
 name = "qorion-codec"
 version = "0.0.1"
 
@@ -469,6 +485,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "qorion-node"
+version = "0.0.1"
+dependencies = [
+ "qorion-block",
+ "qorion-crypto",
+ "qorion-crypto-provider-rust",
+ "qorion-primitives",
+ "qorion-runtime",
+ "qorion-state",
+ "qorion-storage",
+ "qorion-transaction",
+]
+
+[[package]]
 name = "qorion-primitives"
 version = "0.0.1"
 dependencies = [
@@ -501,6 +531,21 @@ dependencies = [
  "qorion-hashing",
  "qorion-merkle",
  "qorion-primitives",
+ "qorion-transaction",
+]
+
+[[package]]
+name = "qorion-storage"
+version = "0.0.1"
+dependencies = [
+ "qorion-block",
+ "qorion-codec",
+ "qorion-crypto",
+ "qorion-crypto-provider-rust",
+ "qorion-hashing",
+ "qorion-primitives",
+ "qorion-runtime",
+ "qorion-state",
  "qorion-transaction",
 ]
 

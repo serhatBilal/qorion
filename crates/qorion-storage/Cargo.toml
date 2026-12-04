@@ -1,0 +1,25 @@
+[package]
+name = "qorion-storage"
+description = "QORION node storage: append-only block log, atomic state snapshots, crash recovery of the files (std only)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+qorion-block.workspace = true
+qorion-codec.workspace = true
+qorion-hashing.workspace = true
+qorion-primitives.workspace = true
+qorion-runtime.workspace = true
+qorion-state.workspace = true
+
+[dev-dependencies]
+qorion-crypto.workspace = true
+qorion-crypto-provider-rust.workspace = true
+qorion-transaction.workspace = true
+
+[lints]
+workspace = true

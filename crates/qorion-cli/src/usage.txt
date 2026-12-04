@@ -1,0 +1,17 @@
+qorion: devnet tool (secret key files are not encrypted)
+
+qorion key generate --policy <ed25519|ml-dsa-65|slh-dsa-192s|slh-dsa-192f|hybrid> --out FILE
+qorion key show --pub FILE
+qorion genesis --chain-id N [--allow-experimental] [--max-block-bytes N]
+               --account PUBFILE=BALANCE ... --out FILE
+qorion init --dir DIR --genesis FILE [--snapshot-interval N]
+qorion tx transfer       --key FILE --chain-id N --nonce N --valid-until H --to ID --amount N --out FILE
+qorion tx create-account --key FILE --chain-id N --nonce N --valid-until H --new-key PUBFILE --out FILE
+qorion tx rotate-key     --key FILE --chain-id N --nonce N --valid-until H --new-key PUBFILE --out FILE
+       (tx: --sender ID when the key is not the one the account was created with)
+qorion produce --dir DIR [TXFILE ...]
+qorion head --dir DIR
+qorion account --dir DIR --id ID
+qorion verify --dir DIR
+qorion load --dir DIR --key FILE --to ID --blocks N     (one transfer per block; tests)
+node commands accept --provider rust|aws-lc (default rust) and --snapshot-interval N

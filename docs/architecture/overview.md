@@ -2,7 +2,8 @@
 
 Status: M2 in progress. The cryptography SDK, the EXP-001/EXP-003 harnesses, the M1 protocol
 crates (codec, hashing, Merkle, primitives, transaction) and the M2 state-machine crates
-(block, state, runtime) exist; storage, node and CLI do not yet.
+(block, state, runtime, storage, node, CLI) exist. Storage uses plain files, not RocksDB
+(ADR-0012).
 
 ## Products and boundaries
 
@@ -10,7 +11,7 @@ crates (codec, hashing, Merkle, primitives, transaction) and the M2 state-machin
   depends on no blockchain crate. Exists now.
 * **Product A: QORION Blockchain** (all other crates and apps). Depends on the SDK only through
   the `qorion-crypto` traits and types, never on a concrete provider (the node binary chooses
-  the provider at start-up). M1 and the M2 state-machine crates exist; no node yet.
+  the provider at start-up). M1 and M2 crates exist, including a single-node chain.
 
 Rules enforced by the dependency graph:
 1. `qorion-crypto` depends on no other QORION crate.

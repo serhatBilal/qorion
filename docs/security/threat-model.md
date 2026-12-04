@@ -68,7 +68,13 @@ network, consensus or storage exists yet; their threat models are added with tho
 * **Fuzzing depth**: coverage-guided fuzzing exists (`fuzz/`, 10 min per target so far, no
   findings); short runs say little about rare paths, so longer campaigns (hours, OSS-Fuzz-like)
   are needed before any public network.
-* **Key storage**: secret keys have a canonical encoding but no encrypted storage format.
+* **Key storage**: secret keys have a canonical encoding but no encrypted storage format; the
+  `qorion` tool writes them unencrypted with mode 0600 (devnet only).
+* **Storage integrity is not authentication**: record checks detect accidental damage only;
+  whoever can write the node's directory can rewrite its history (blocks are re-validated on
+  replay, so a rewrite must still be a valid chain from genesis). No lock prevents two writers.
+* **Power loss**: crash safety is tested for process kills and constructed torn writes, not
+  for real power loss (no fault injection below the file system yet).
 * **Memory**: zeroization does not cover copies made by the OS (swap, core dumps) or by the
   compiler (moves); no `mlock`.
 * **Replay**: addressed by the transaction layer (RFC-0002: nonce, chain id, validity

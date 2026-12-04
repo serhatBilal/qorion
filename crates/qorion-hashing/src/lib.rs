@@ -65,11 +65,14 @@ pub enum Domain {
     StateEntry,
     /// The genesis configuration; its hash is the genesis block's `parent` field.
     Genesis,
+    /// Integrity check of a record in a node's local storage (not part of the protocol, but
+    /// registered here so that it cannot collide with a protocol domain).
+    StorageRecord,
 }
 
 impl Domain {
     /// Every domain, for uniqueness tests.
-    pub const ALL: [Domain; 8] = [
+    pub const ALL: [Domain; 9] = [
         Self::TxId,
         Self::TxSigning,
         Self::MerkleLeaf,
@@ -78,6 +81,7 @@ impl Domain {
         Self::BlockHeader,
         Self::StateEntry,
         Self::Genesis,
+        Self::StorageRecord,
     ];
 
     /// The ASCII domain string.
@@ -92,6 +96,7 @@ impl Domain {
             Self::BlockHeader => "QORION/block-header/v1",
             Self::StateEntry => "QORION/state-entry/v1",
             Self::Genesis => "QORION/genesis/v1",
+            Self::StorageRecord => "QORION/storage-record/v1",
         }
     }
 

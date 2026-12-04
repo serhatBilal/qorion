@@ -15,6 +15,7 @@ from this registry. Adding a domain is a protocol change; changing one is a brea
 | `QORION/block-header/v1` | `BlockHeader` encoding | block id (RFC-0003) |
 | `QORION/state-entry/v1` | account id ‖ `Account` encoding | one account in the state commitment (RFC-0003) |
 | `QORION/genesis/v1` | `Genesis` encoding | genesis block's `parent` field (RFC-0003) |
+| `QORION/storage-record/v1` | record header ‖ payload | integrity check of local storage records (`docs/development/storage.md`; not consensus) |
 
 The transaction signing message is not a hash: it is `"QORION/tx-signing/v1" || 0x00 ||
 TransactionBody encoding`, signed by the policy layer (each algorithm hashes internally).

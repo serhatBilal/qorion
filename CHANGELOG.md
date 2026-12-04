@@ -24,6 +24,15 @@
   Ed25519 → ML-DSA-65 and a randomized replay test; five runtime mutations all detected.
 * `qorion-crypto`: `validate_policy_public_key` (registration rule).
 * `qorion-hashing`: domains `block-header`, `state-entry`, `genesis`.
+* `qorion-storage`: append-only block log with checksummed records (header check so a
+  damaged length is detected), atomic snapshots, tail repair; ADR-0012 (files, no database).
+* `qorion-node`: single-node chain (init, open with recovery from the newest consistent
+  snapshot + replay, produce, import, verify from genesis).
+* `qorion-cli` (`qorion`): key files, genesis, transfer/create-account/rotate-key
+  transactions, produce, head, account, verify (`--provider rust|aws-lc`), load.
+* Crash tests: torn writes at every byte of the last record, mid-log damage, unusable and
+  interrupted snapshots, invalid imports; repeated SIGKILL of a producing process (10 kills,
+  600+ blocks, no loss or divergence). Power loss is not tested (needs fault injection).
 * Protocol docs `block.md`, `state.md`; fuzz target `chain_objects` (block, genesis, state,
   account canonicality); 5 min runs of `chain_objects` (1.72 M) and `signed_transaction` with
   RotateKey seeds (2.21 M executions), no failure.

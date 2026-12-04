@@ -7,9 +7,10 @@ and cryptographic agility, written in Rust.
 > algorithm-independent post-quantum cryptography SDK with two providers, a
 > conformance/negative/differential test suite and third-party vectors; benchmark harnesses and
 > results (EXP-001, EXP-003); the canonical codec, protocol hashing, Merkle trees and the
-> version-1 transaction format (RFC-0002); and, from M2, the block format, account state and a
-> deterministic state transition with key rotation, as a library (RFC-0003).
-> **No node binary, storage, network, consensus, token or testnet exists.**
+> version-1 transaction format (RFC-0002); and, from M2, the block format, account state, a
+> deterministic state transition with key rotation (RFC-0003), crash-safe file storage and a
+> single-node chain driven by the `qorion` command-line tool (devnet use only).
+> **No network, consensus, token or testnet exists.**
 > Nothing has been audited. QORION is not "quantum-proof"; it uses post-quantum
 > (quantum-resistant) algorithms standardised by NIST, implemented by third-party libraries.
 
@@ -47,6 +48,9 @@ crates/qorion-transaction            transaction format v1 (RFC-0002), RotateKey
 crates/qorion-block                  block format v1 (RFC-0003)
 crates/qorion-state                  accounts, state root, overlay (RFC-0003)
 crates/qorion-runtime                genesis and the deterministic state transition (RFC-0003)
+crates/qorion-storage                append-only block log, state snapshots (ADR-0012)
+crates/qorion-node                   single-node chain: produce, import, crash recovery
+crates/qorion-cli                    `qorion` tool: keys, genesis, transactions, node commands
 experiments/EXP-001-signature-benchmark   signature benchmark harness (binary `exp001`)
 experiments/EXP-003-transaction-overhead  transaction/block overhead harness (binary `exp003`)
 experiments/bench-common             statistics, environment record, frequency monitoring
@@ -65,6 +69,20 @@ compiler (for AWS-LC). See `docs/development/setup.md`.
 cargo test --workspace --all-features
 infrastructure/scripts/check.sh          # fmt, clippy -D warnings, tests, cargo audit, cargo deny
 cargo run --release -p qorion-exp001 -- run --profile full --out results/EXP-001/<date>
+```
+
+A local single-node chain (devnet only: secret key files are not encrypted):
+
+```sh
+alias qorion="cargo run -q --release -p qorion-cli --"
+qorion key generate --policy ml-dsa-65 --out alice        # prints alice's account id
+qorion key generate --policy ml-dsa-65 --out bob
+qorion genesis --chain-id 1 --account alice.pub=1000 --out genesis.bin
+qorion init --dir chain --genesis genesis.bin
+qorion tx create-account --key alice --chain-id 1 --nonce 0 --valid-until 100 --new-key bob.pub --out t1
+qorion tx transfer --key alice --chain-id 1 --nonce 1 --valid-until 100 --to <bob id> --amount 5 --out t2
+qorion produce --dir chain t1 t2
+qorion verify --dir chain --provider aws-lc               # replay from genesis with the other provider
 ```
 
 ## Documentation
