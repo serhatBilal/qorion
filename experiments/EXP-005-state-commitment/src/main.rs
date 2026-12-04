@@ -1,7 +1,7 @@
 //! EXP-005 harness: cost of the state commitment as the number of accounts grows.
 //!
 //! ```text
-//! exp005 run    --profile smoke|full --out DIR
+//! exp005 run    --profile smoke|full|followup --out DIR
 //! exp005 worker --policy <name> --n N --profile P --out DIR
 //! exp005 report --in DIR
 //! ```
@@ -57,10 +57,20 @@ impl Profile {
         reps_large: 7,
         snapshot_reps: 3,
     };
+    /// The large cases only, to measure the node's leaf cache (EXP-005 follow-up).
+    const FOLLOWUP: Self = Self {
+        name: "followup",
+        ed25519_n: &[100_000, 1_000_000],
+        mldsa_n: &[10_000, 100_000],
+        reps: 15,
+        reps_large: 7,
+        snapshot_reps: 1,
+    };
     fn by_name(n: &str) -> Option<Self> {
         match n {
             "smoke" => Some(Self::SMOKE),
             "full" => Some(Self::FULL),
+            "followup" => Some(Self::FOLLOWUP),
             _ => None,
         }
     }

@@ -7,9 +7,11 @@
 //! ```
 //!
 //! The root commits to every account (id, registered key, nonce, balance) in a canonical
-//! order. It is recomputed from all accounts, which is O(n) per block: adequate for a
-//! single-node chain with a small state, not for a large one (an incremental authenticated
-//! structure is a later decision, RFC-0003 §8). Accounts are never deleted.
+//! order. Each account's leaf hash is cached next to it and recomputed only when the account
+//! changes (a node-side optimisation; the root is the same). The interior nodes are still
+//! recomputed for every root, which is O(n): EXP-005 measured about 400 ns per account. A
+//! commitment with stable positions is a later protocol decision (RFC-0003 §3). Accounts are
+//! never deleted.
 //!
 //! Atomicity: a block is executed against an [`Overlay`] that records changes without
 //! touching the base [`State`]; only a fully valid block's [`Changes`] are applied.
@@ -82,20 +84,57 @@ pub fn entry_hash(id: &AccountId, account: &Account) -> Result<Hash32, CodecErro
     Ok(hash(Domain::StateEntry, &[&id.0, &encode_to_vec(account)?]))
 }
 
-fn root_of<'a>(
-    entries: impl Iterator<Item = (&'a AccountId, &'a Account)>,
-) -> Result<Hash32, CodecError> {
-    let leaves = entries
-        .map(|(id, a)| entry_hash(id, a).map(|e| qorion_merkle::leaf_hash(e.as_bytes())))
-        .collect::<Result<Vec<_>, _>>()?;
+/// `H(MerkleLeaf, entry_hash(id, account))`: the account's leaf in the state tree.
+///
+/// # Errors
+/// As [`entry_hash`].
+pub fn leaf_hash(id: &AccountId, account: &Account) -> Result<Hash32, CodecError> {
+    entry_hash(id, account).map(|e| qorion_merkle::leaf_hash(e.as_bytes()))
+}
+
+fn root_of(leaves: impl Iterator<Item = Result<Hash32, CodecError>>) -> Result<Hash32, CodecError> {
+    let leaves = leaves.collect::<Result<Vec<_>, _>>()?;
     Ok(qorion_merkle::root(&leaves))
 }
 
-/// The set of accounts.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct State {
-    accounts: BTreeMap<AccountId, Account>,
+/// An account with its cached leaf hash (`None` only if hashing failed, which registered
+/// key types cannot cause; the root then recomputes it and reports the error).
+#[derive(Clone, Debug)]
+struct Entry {
+    account: Account,
+    leaf: Option<Hash32>,
 }
+
+impl Entry {
+    fn new(id: &AccountId, account: Account) -> Self {
+        let leaf = leaf_hash(id, &account).ok();
+        Self { account, leaf }
+    }
+
+    fn leaf(&self, id: &AccountId) -> Result<Hash32, CodecError> {
+        self.leaf.map_or_else(|| leaf_hash(id, &self.account), Ok)
+    }
+}
+
+/// The set of accounts.
+#[derive(Clone, Debug, Default)]
+pub struct State {
+    accounts: BTreeMap<AccountId, Entry>,
+}
+
+/// Equality of the accounts (the cache is a function of them).
+impl PartialEq for State {
+    fn eq(&self, other: &Self) -> bool {
+        self.accounts.len() == other.accounts.len()
+            && self
+                .accounts
+                .iter()
+                .zip(&other.accounts)
+                .all(|((i, a), (j, b))| i == j && a.account == b.account)
+    }
+}
+
+impl Eq for State {}
 
 impl State {
     /// The empty state.
@@ -107,7 +146,7 @@ impl State {
     /// The account `id`, if it exists.
     #[must_use]
     pub fn get(&self, id: &AccountId) -> Option<&Account> {
-        self.accounts.get(id)
+        self.accounts.get(id).map(|e| &e.account)
     }
 
     /// Number of accounts.
@@ -124,7 +163,7 @@ impl State {
 
     /// Accounts in ascending id order.
     pub fn iter(&self) -> impl Iterator<Item = (&AccountId, &Account)> {
-        self.accounts.iter()
+        self.accounts.iter().map(|(id, e)| (id, &e.account))
     }
 
     /// The state root.
@@ -132,12 +171,28 @@ impl State {
     /// # Errors
     /// Encoding failure (see [`entry_hash`]).
     pub fn root(&self) -> Result<Hash32, CodecError> {
-        root_of(self.accounts.iter())
+        root_of(self.accounts.iter().map(|(id, e)| e.leaf(id)))
     }
 
-    /// Apply the changes of a validated block.
+    /// The root computed without the leaf cache (rehashing every account), for tests and
+    /// audits of the cache.
+    ///
+    /// # Errors
+    /// As [`State::root`].
+    pub fn root_uncached(&self) -> Result<Hash32, CodecError> {
+        root_of(
+            self.accounts
+                .iter()
+                .map(|(id, e)| leaf_hash(id, &e.account)),
+        )
+    }
+
+    /// Apply the changes of a validated block (rehashing only the changed accounts).
     pub fn apply(&mut self, changes: Changes) {
-        self.accounts.extend(changes.0);
+        for (id, account) in changes.0 {
+            let entry = Entry::new(&id, account);
+            self.accounts.insert(id, entry);
+        }
     }
 
     /// Sum of all balances, or `None` on overflow (supply checks in tests and genesis).
@@ -145,7 +200,7 @@ impl State {
     pub fn total_balance(&self) -> Option<Amount> {
         self.accounts
             .values()
-            .try_fold(Amount(0), |acc, a| acc.checked_add(a.balance))
+            .try_fold(Amount(0), |acc, e| acc.checked_add(e.account.balance))
     }
 }
 
@@ -154,9 +209,9 @@ impl State {
 impl Encode for State {
     fn encode(&self, w: &mut Writer) -> Result<(), CodecError> {
         w.len(self.accounts.len(), MAX_ACCOUNTS)?;
-        for (id, a) in &self.accounts {
+        for (id, e) in &self.accounts {
             id.encode(w)?;
-            a.encode(w)?;
+            e.account.encode(w)?;
         }
         Ok(())
     }
@@ -175,7 +230,7 @@ impl Decode for State {
                 ));
             }
             last = Some(id);
-            accounts.insert(id, Account::decode(r)?);
+            accounts.insert(id, Entry::new(&id, Account::decode(r)?));
         }
         Ok(Self { accounts })
     }
@@ -222,6 +277,12 @@ impl<'a> Overlay<'a> {
         self.changes.get(id).or_else(|| self.base.get(id))
     }
 
+    /// Number of accounts created or modified so far.
+    #[must_use]
+    pub fn changed(&self) -> usize {
+        self.changes.len()
+    }
+
     /// Create or replace account `id`.
     pub fn put(&mut self, id: AccountId, account: Account) {
         self.changes.insert(id, account);
@@ -245,27 +306,38 @@ impl<'a> Overlay<'a> {
     }
 }
 
-/// Ascending merge of base and changes; a changed account replaces its base entry.
+/// Ascending merge of base and changes, yielding leaf hashes: cached for unchanged base
+/// accounts, computed for changed ones (a changed account replaces its base entry).
 struct Merged<'a> {
-    base: Peekable<btree_map::Iter<'a, AccountId, Account>>,
+    base: Peekable<btree_map::Iter<'a, AccountId, Entry>>,
     changes: Peekable<btree_map::Iter<'a, AccountId, Account>>,
 }
 
-impl<'a> Iterator for Merged<'a> {
-    type Item = (&'a AccountId, &'a Account);
+impl Merged<'_> {
+    fn base_leaf(&mut self) -> Option<Result<Hash32, CodecError>> {
+        self.base.next().map(|(id, e)| e.leaf(id))
+    }
+
+    fn change_leaf(&mut self) -> Option<Result<Hash32, CodecError>> {
+        self.changes.next().map(|(id, a)| leaf_hash(id, a))
+    }
+}
+
+impl Iterator for Merged<'_> {
+    type Item = Result<Hash32, CodecError>;
 
     fn next(&mut self) -> Option<Self::Item> {
         match (self.base.peek(), self.changes.peek()) {
             (Some((b, _)), Some((c, _))) => match b.cmp(c) {
-                std::cmp::Ordering::Less => self.base.next(),
+                std::cmp::Ordering::Less => self.base_leaf(),
                 std::cmp::Ordering::Equal => {
                     self.base.next();
-                    self.changes.next()
+                    self.change_leaf()
                 }
-                std::cmp::Ordering::Greater => self.changes.next(),
+                std::cmp::Ordering::Greater => self.change_leaf(),
             },
-            (Some(_), None) => self.base.next(),
-            (None, _) => self.changes.next(),
+            (Some(_), None) => self.base_leaf(),
+            (None, _) => self.change_leaf(),
         }
     }
 }
@@ -326,6 +398,7 @@ mod tests {
         assert_eq!(state, before);
         state.apply(ch);
         assert_eq!(state.root().unwrap(), predicted);
+        assert_eq!(state.root_uncached().unwrap(), predicted);
         assert_eq!(state.len(), 9);
         // root is order-independent of insertion and changes with any field
         let mut fresh = State::new();

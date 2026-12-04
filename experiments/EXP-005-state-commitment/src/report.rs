@@ -54,12 +54,28 @@ pub fn write(dir: &Path) -> Result<(), String> {
             t(r.model_incremental_ns),
         );
     }
-    s += "\n## Share of block execution (AWS-LC, single thread)\n\n| policy | accounts | transfers | full block | changed accounts | execution without root | `execute_block` | root share (root / (rest + root)) |\n|---|---:|---:|:---:|---:|---:|---:|---:|\n";
+    if rows.iter().any(|r| r.root_cached.is_some()) {
+        s += "\n## Node leaf cache (`State::root`)\n\n| policy | accounts | full recomputation | cached root | speed-up |\n|---|---:|---:|---:|---:|\n";
+        for r in &rows {
+            if let Some(c) = &r.root_cached {
+                let _ = writeln!(
+                    s,
+                    "| {} | {} | {} | {} | {:.1}× |",
+                    r.policy,
+                    r.n,
+                    t(r.root_full.median_ns),
+                    t(c.median_ns),
+                    r.root_full.median_ns / c.median_ns
+                );
+            }
+        }
+    }
+    s += "\n## Share of block execution (AWS-LC, single thread)\n\n| policy | accounts | transfers | full block | changed accounts | execution without root | `execute_block` | full-root share (root / (rest + root)) | measured share ((`execute_block` − rest) / `execute_block`) |\n|---|---:|---:|:---:|---:|---:|---:|---:|---:|\n";
     for r in &rows {
         let share = r.root_full.median_ns / (r.exec_no_root.median_ns + r.root_full.median_ns);
         let _ = writeln!(
             s,
-            "| {} | {} | {} | {} | {} | {} | {} | {:.1} % |",
+            "| {} | {} | {} | {} | {} | {} | {} | {:.1} % | {:.1} % |",
             r.policy,
             r.n,
             r.transfers,
@@ -68,6 +84,8 @@ pub fn write(dir: &Path) -> Result<(), String> {
             t(r.exec_no_root.median_ns),
             t(r.exec_block.median_ns),
             100.0 * share,
+            100.0 * (r.exec_block.median_ns - r.exec_no_root.median_ns).max(0.0)
+                / r.exec_block.median_ns,
         );
     }
     s += "\n## Snapshots and memory\n\n| policy | accounts | snapshot size | predicted | encode | encode + write + fsync | decode | state memory (RSS) | per account |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|\n";

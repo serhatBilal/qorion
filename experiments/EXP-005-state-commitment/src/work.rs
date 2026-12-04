@@ -30,7 +30,11 @@ pub struct WorkerResult {
     pub full_block: bool,
     pub changed_accounts: usize,
     pub reps: usize,
+    /// Full recomputation (every account rehashed): `State::root_uncached`.
     pub root_full: Summary,
+    /// `State::root` with the node's leaf cache (absent in runs before the cache existed).
+    #[serde(default)]
+    pub root_cached: Option<Summary>,
     pub exec_block: Summary,
     pub exec_no_root: Summary,
     pub leafcache_root: Summary,
@@ -196,6 +200,9 @@ pub fn run(
 
     // --- (a) full root, block execution with and without it
     let (root_full, _) = time(reps, || {
+        std::hint::black_box(state.root_uncached().expect("root"));
+    });
+    let (root_cached, _) = time(reps, || {
         std::hint::black_box(state.root().expect("root"));
     });
     let (exec_block, _) = time(reps, || {
@@ -282,6 +289,7 @@ pub fn run(
         changed_accounts: changed.len(),
         reps,
         root_full,
+        root_cached: Some(root_cached),
         exec_block,
         exec_no_root,
         leafcache_root,

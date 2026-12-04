@@ -136,6 +136,8 @@ impl Chain {
     }
     fn apply(&mut self, block: &Block) -> Result<(), RuntimeError> {
         apply_block(&P, &self.params, &mut self.state, &self.head, block)?;
+        // the leaf cache must agree with a full recomputation after every block
+        assert_eq!(self.state.root_uncached().unwrap(), block.header.state_root);
         self.head = block.header;
         self.blocks.push(block.clone());
         Ok(())
