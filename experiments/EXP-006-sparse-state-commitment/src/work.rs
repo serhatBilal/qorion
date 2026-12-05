@@ -164,17 +164,23 @@ pub fn run(
     let rss1 = rss_kib();
     let root0 = state.root();
 
-    // --- a full block: sender i pays a distinct filler account
+    // --- a full block: sender i pays a distinct filler account, drawn at random (uniform in id
+    // space, like real recipients; the first run of 2026-12-05 took the lowest ids instead,
+    // which share paths and made block roots look cheaper)
     let sender_ids: Vec<AccountId> = senders
         .iter()
         .map(|s| AccountId::of(s.public_key()))
         .collect();
-    let recipients: Vec<AccountId> = state
-        .iter()
-        .map(|(id, _)| *id)
-        .filter(|id| !sender_ids.contains(id))
-        .take(transfers)
-        .collect();
+    let all_ids: Vec<AccountId> = state.iter().map(|(id, _)| *id).collect();
+    let mut picked = std::collections::BTreeSet::new();
+    let mut pick = Rng(0x0e5_0006_0001 ^ n as u64);
+    let mut recipients = Vec::with_capacity(transfers);
+    while recipients.len() < transfers {
+        let id = all_ids[(pick.next() % n as u64) as usize];
+        if !sender_ids.contains(&id) && picked.insert(id) {
+            recipients.push(id);
+        }
+    }
     let params = ChainParams {
         chain_id: ChainId(1),
         allow_experimental: false,

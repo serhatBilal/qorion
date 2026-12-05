@@ -1,7 +1,7 @@
 //! EXP-006 harness: cost of the sparse Merkle state commitment (RFC-0004).
 //!
 //! ```text
-//! exp006 run    --profile smoke|full --out DIR
+//! exp006 run    --profile smoke|full|followup --out DIR
 //! exp006 worker --policy <name> --n N --profile P --out DIR
 //! exp006 report --in DIR
 //! ```
@@ -57,10 +57,20 @@ impl Profile {
         reps_large: 7,
         snapshot_reps: 3,
     };
+    /// Large states only, with random recipients (EXP-006 follow-up).
+    const FOLLOWUP: Self = Self {
+        name: "followup",
+        ed25519_n: &[100_000, 1_000_000],
+        mldsa_n: &[100_000, 1_000_000],
+        reps: 15,
+        reps_large: 7,
+        snapshot_reps: 1,
+    };
     fn by_name(n: &str) -> Option<Self> {
         match n {
             "smoke" => Some(Self::SMOKE),
             "full" => Some(Self::FULL),
+            "followup" => Some(Self::FOLLOWUP),
             _ => None,
         }
     }
