@@ -1,0 +1,36 @@
+[package]
+name = "qorion-exp007"
+description = "EXP-007 harness: cost of the authenticated devnet network (RFC-0005)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "exp007"
+path = "src/main.rs"
+
+[dependencies]
+qorion-bench-common = { path = "../bench-common" }
+qorion-block.workspace = true
+qorion-codec.workspace = true
+qorion-crypto.workspace = true
+qorion-crypto-provider-aws-lc.workspace = true
+qorion-hashing.workspace = true
+qorion-network.workspace = true
+qorion-node.workspace = true
+qorion-primitives.workspace = true
+qorion-runtime.workspace = true
+qorion-state.workspace = true
+qorion-storage.workspace = true
+qorion-transaction.workspace = true
+rustls.workspace = true
+zeroize.workspace = true
+# Benchmark output only (non-consensus data, ADR-0005 permits serde here).
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[lints]
+workspace = true

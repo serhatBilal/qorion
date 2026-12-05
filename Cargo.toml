@@ -24,6 +24,7 @@ members = [
     "experiments/EXP-001-signature-benchmark",
     "experiments/EXP-003-transaction-overhead",
     "experiments/EXP-006-sparse-state-commitment",
+    "experiments/EXP-007-devnet-network",
 ]
 
 [workspace.package]
