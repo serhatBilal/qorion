@@ -346,3 +346,169 @@ fn repeated_sigkill_during_block_production_recovers() {
     );
     fs::remove_dir_all(&t).unwrap();
 }
+
+/// Lines a child process prints, collected by a thread.
+fn collect(child: &mut std::process::Child) -> std::sync::Arc<std::sync::Mutex<Vec<String>>> {
+    use std::io::BufRead;
+    let lines = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let out = child.stdout.take().unwrap();
+    let sink = lines.clone();
+    std::thread::spawn(move || {
+        for l in std::io::BufReader::new(out).lines().map_while(Result::ok) {
+            sink.lock().unwrap().push(l);
+        }
+    });
+    lines
+}
+
+fn wait_for(what: &str, mut f: impl FnMut() -> bool) {
+    let start = std::time::Instant::now();
+    while !f() {
+        assert!(
+            start.elapsed() < Duration::from_secs(60),
+            "timed out waiting for {what}"
+        );
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
+#[test]
+fn three_process_devnet_propagates_a_submitted_transaction() {
+    let d = tmpdir("devnet");
+    let mut ids = Vec::new();
+    for i in 0..3 {
+        let key = d.join(format!("node{i}.key"));
+        ids.push(
+            ok(&["key", "generate", "--policy", "hybrid", "--out", s(&key)])["account"].clone(),
+        );
+    }
+    let alice = d.join("alice.key");
+    let bob = d.join("bob.key");
+    ok(&["key", "generate", "--policy", "ed25519", "--out", s(&alice)]);
+    let bob_id =
+        ok(&["key", "generate", "--policy", "ed25519", "--out", s(&bob)])["account"].clone();
+    let genesis = d.join("genesis.bin");
+    let alice_pub = format!("{}.pub=1000", s(&alice));
+    let bob_pub = format!("{}.pub=10", s(&bob));
+    ok(&[
+        "genesis",
+        "--chain-id",
+        "9",
+        "--account",
+        &alice_pub,
+        "--account",
+        &bob_pub,
+        "--out",
+        s(&genesis),
+    ]);
+    // free ports: bind, note, release
+    let ports: Vec<u16> = (0..3)
+        .map(|_| {
+            std::net::TcpListener::bind("127.0.0.1:0")
+                .unwrap()
+                .local_addr()
+                .unwrap()
+                .port()
+        })
+        .collect();
+    let mut net = format!("authority {}\n", ids[0]);
+    for i in 0..3 {
+        net.push_str(&format!(
+            "peer {} 127.0.0.1:{} node{i}.key.pub\n",
+            ids[i], ports[i]
+        ));
+    }
+    let net_file = d.join("devnet.net");
+    fs::write(&net_file, net).unwrap();
+    let dirs: Vec<PathBuf> = (0..3).map(|i| d.join(format!("n{i}"))).collect();
+    for dir in &dirs {
+        ok(&["init", "--dir", s(dir), "--genesis", s(&genesis)]);
+    }
+    let mut children = Vec::new();
+    let mut outputs = Vec::new();
+    for (i, dir) in dirs.iter().enumerate() {
+        let key = d.join(format!("node{i}.key"));
+        let mut args = vec![
+            "run",
+            "--dir",
+            s(dir),
+            "--net",
+            s(&net_file),
+            "--key",
+            s(&key),
+            "--provider",
+            "aws-lc",
+        ];
+        if i == 0 {
+            args.extend(["--block-interval-ms", "100"]);
+        }
+        let mut c = Command::new(BIN)
+            .args(&args)
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        outputs.push(collect(&mut c));
+        children.push(c);
+    }
+    let count = |i: usize, pat: &str| {
+        outputs[i]
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|l| l.contains(pat))
+            .count()
+    };
+    for i in 0..3 {
+        wait_for("full mesh", || count(i, "peer_connected") >= 2);
+    }
+    let tx = d.join("t0.tx");
+    ok(&[
+        "tx",
+        "transfer",
+        "--key",
+        s(&alice),
+        "--chain-id",
+        "9",
+        "--nonce",
+        "0",
+        "--valid-until",
+        "1000",
+        "--to",
+        &bob_id,
+        "--amount",
+        "5",
+        "--out",
+        s(&tx),
+    ]);
+    ok(&["submit", "--dir", s(&dirs[2]), s(&tx)]);
+    wait_for("block 1 produced", || {
+        count(0, "produced height=1 txs=1") == 1
+    });
+    for i in 1..3 {
+        wait_for("block 1 imported", || count(i, "imported height=1") == 1);
+    }
+    for c in &mut children {
+        c.kill().unwrap();
+        c.wait().unwrap();
+    }
+    let heads: Vec<_> = dirs
+        .iter()
+        .map(|dir| ok(&["head", "--dir", s(dir)]))
+        .collect();
+    for h in &heads {
+        assert_eq!(h["height"], "1");
+        assert_eq!(h["block_id"], heads[0]["block_id"]);
+    }
+    for dir in &dirs {
+        assert_eq!(ok(&["verify", "--dir", s(dir)])["verified"], "true");
+        assert_eq!(
+            ok(&["account", "--dir", s(dir), "--id", &bob_id])["balance"],
+            "15"
+        );
+    }
+    for i in 0..3 {
+        assert_eq!(count(i, "violation"), 0);
+    }
+    fs::remove_dir_all(&d).unwrap();
+}

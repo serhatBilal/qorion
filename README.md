@@ -3,14 +3,17 @@
 Open-source, research-driven blockchain infrastructure built around post-quantum cryptography
 and cryptographic agility, written in Rust.
 
-> **Status: Milestone M2 in progress** (M0 and M1 done). What exists: an
+> **Status: Milestone M3 in progress** (M0 to M2 done). What exists: an
 > algorithm-independent post-quantum cryptography SDK with two providers, a
 > conformance/negative/differential test suite and third-party vectors; benchmark harnesses and
-> results (EXP-001, EXP-003); the canonical codec, protocol hashing, Merkle trees and the
-> version-1 transaction format (RFC-0002); and, from M2, the block format, account state, a
-> deterministic state transition with key rotation (RFC-0003), crash-safe file storage and a
-> single-node chain driven by the `qorion` command-line tool (devnet use only).
-> **No network, consensus, token or testnet exists.**
+> results (EXP-001, EXP-003, EXP-005, EXP-006); the canonical codec, protocol hashing, Merkle
+> trees and the version-1 transaction format (RFC-0002); the block format, account state with
+> a sparse Merkle commitment, a deterministic state transition with key rotation (RFC-0003,
+> RFC-0004), crash-safe file storage and a single-node chain; and, from M3, a **permissioned
+> devnet network** (RFC-0005): TLS 1.3 with X25519MLKEM768 only, peers admitted by hybrid
+> Ed25519 + ML-DSA-65 signatures over the TLS exporter, and blocks sealed by a single
+> authority. All of it is driven by the `qorion` command-line tool (devnet use only).
+> **No consensus (one authority seals blocks), no public network, token or testnet exists.**
 > Nothing has been audited. QORION is not "quantum-proof"; it uses post-quantum
 > (quantum-resistant) algorithms standardised by NIST, implemented by third-party libraries.
 
@@ -50,7 +53,8 @@ crates/qorion-state                  accounts, sparse Merkle state root and proo
 crates/qorion-runtime                genesis and the deterministic state transition (RFC-0003)
 crates/qorion-storage                append-only block log, state snapshots (ADR-0012)
 crates/qorion-node                   single-node chain: produce, import, crash recovery
-crates/qorion-cli                    `qorion` tool: keys, genesis, transactions, node commands
+crates/qorion-network                permissioned devnet network: TLS 1.3 + hybrid peer auth, sealed blocks (RFC-0005, ADR-0013)
+crates/qorion-cli                    `qorion` tool: keys, genesis, transactions, node and devnet commands
 experiments/EXP-001-signature-benchmark   signature benchmark harness (binary `exp001`)
 experiments/EXP-003-transaction-overhead  transaction/block overhead harness (binary `exp003`)
 experiments/EXP-006-sparse-state-commitment  state commitment cost harness (binary `exp006`)
@@ -84,6 +88,20 @@ qorion tx create-account --key alice --chain-id 1 --nonce 0 --valid-until 100 --
 qorion tx transfer --key alice --chain-id 1 --nonce 1 --valid-until 100 --to <bob id> --amount 5 --out t2
 qorion produce --dir chain t1 t2
 qorion verify --dir chain --provider aws-lc               # replay from genesis with the other provider
+```
+
+A networked devnet (RFC-0005): each node needs a **hybrid** key, and every node shares one
+network file that lists all of them and names the authority:
+
+```sh
+qorion key generate --policy hybrid --out n0              # prints n0's id (account=...)
+qorion key generate --policy hybrid --out n1
+printf 'authority %s\npeer %s 127.0.0.1:7000 n0.pub\npeer %s 127.0.0.1:7001 n1.pub\n' \
+  <n0 id> <n0 id> <n1 id> > devnet.net
+qorion init --dir d0 --genesis genesis.bin && qorion init --dir d1 --genesis genesis.bin
+qorion run --dir d0 --net devnet.net --key n0 --block-interval-ms 500 &   # the authority
+qorion run --dir d1 --net devnet.net --key n1 &                           # a follower
+qorion submit --dir d1 t2              # enters at d1, sealed by d0, imported by d1
 ```
 
 ## Documentation

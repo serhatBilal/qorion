@@ -1,4 +1,4 @@
-qorion: devnet tool (secret key files are not encrypted)
+qorion: devnet tool (secret key files are not encrypted; no consensus: one authority seals blocks)
 
 qorion key generate --policy <ed25519|ml-dsa-65|slh-dsa-192s|slh-dsa-192f|hybrid> --out FILE
 qorion key show --pub FILE
@@ -14,4 +14,7 @@ qorion head --dir DIR
 qorion account --dir DIR --id ID
 qorion verify --dir DIR
 qorion load --dir DIR --key FILE --to ID --blocks N     (one transfer per block; tests)
+qorion run --dir DIR --net FILE --key FILE [--listen ADDR] [--block-interval-ms N]
+       (networked devnet node, RFC-0005; the key must be a hybrid key listed in FILE)
+qorion submit --dir DIR TXFILE ...                      (to a running node's inbox)
 node commands accept --provider rust|aws-lc (default rust) and --snapshot-interval N

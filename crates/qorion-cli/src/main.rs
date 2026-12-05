@@ -1,5 +1,6 @@
-//! `qorion`: keys, genesis, transactions and a single-node chain. Devnet use only: secret key
-//! files are not encrypted, and there is no network or consensus.
+//! `qorion`: keys, genesis, transactions, a single-node chain and a networked devnet node
+//! (RFC-0005). Devnet use only: secret key files are not encrypted, and there is no
+//! consensus (one authority seals blocks).
 //!
 //! ```text
 //! qorion key generate --policy <ed25519|ml-dsa-65|slh-dsa-192s|slh-dsa-192f|hybrid> --out FILE
@@ -16,6 +17,8 @@
 //! qorion account --dir DIR --id ID
 //! qorion verify --dir DIR
 //! qorion load --dir DIR --key FILE --to ID --blocks N     (one transfer per block; tests)
+//! qorion run --dir DIR --net FILE --key FILE [--listen ADDR] [--block-interval-ms N]
+//! qorion submit --dir DIR TXFILE ...                      (to a running node's inbox)
 //! node commands accept --provider rust|aws-lc (default rust) and --snapshot-interval N
 //! ```
 
@@ -23,6 +26,7 @@
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 
 mod args;
+mod devnet;
 mod keyfile;
 
 use std::fs;
@@ -39,7 +43,7 @@ use qorion_primitives::{AccountId, Amount, ChainId, Height, Nonce};
 use qorion_runtime::{ChainParams, Genesis, GenesisAccount};
 use qorion_transaction::{Payload, SignedTransaction, TX_VERSION, TransactionBody};
 
-type Result<T> = std::result::Result<T, String>;
+pub(crate) type Result<T> = std::result::Result<T, String>;
 
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
@@ -173,7 +177,7 @@ fn tx(a: &[String]) -> Result<()> {
     Ok(())
 }
 
-fn config(args: &Args) -> Result<NodeConfig> {
+pub(crate) fn config(args: &Args) -> Result<NodeConfig> {
     Ok(NodeConfig {
         snapshot_interval: args
             .num_or("snapshot-interval", NodeConfig::default().snapshot_interval)?,
@@ -307,6 +311,15 @@ fn run(argv: &[String]) -> Result<()> {
                 p => Err(format!("unknown provider {p}")),
             }
         }
+        "run" => {
+            let args = Args::parse(rest, &[])?;
+            match args.get("provider").unwrap_or("rust") {
+                "rust" => devnet::run_node(&args, RustCryptoProvider),
+                "aws-lc" => devnet::run_node(&args, AwsLcProvider),
+                p => Err(format!("unknown provider {p}")),
+            }
+        }
+        "submit" => devnet::submit(&Args::parse(rest, &[])?),
         "help" | "--help" => {
             println!("{}", include_str!("usage.txt"));
             Ok(())

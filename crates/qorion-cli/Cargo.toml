@@ -18,6 +18,7 @@ qorion-codec.workspace = true
 qorion-crypto.workspace = true
 qorion-crypto-provider-aws-lc.workspace = true
 qorion-crypto-provider-rust.workspace = true
+qorion-network.workspace = true
 qorion-node.workspace = true
 qorion-primitives.workspace = true
 qorion-runtime.workspace = true

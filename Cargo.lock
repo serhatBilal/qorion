@@ -411,6 +411,7 @@ dependencies = [
  "qorion-crypto",
  "qorion-crypto-provider-aws-lc",
  "qorion-crypto-provider-rust",
+ "qorion-network",
  "qorion-node",
  "qorion-primitives",
  "qorion-runtime",

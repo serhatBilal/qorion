@@ -99,6 +99,7 @@ fn main() {
     }
     chain_seeds(&p);
     state_proof_seeds();
+    p2p_seeds(&p);
     println!("seed corpora written to fuzz/corpus/");
 }
 
@@ -215,4 +216,67 @@ fn state_proof_seeds() {
         v.extend_from_slice(&encode_to_vec(&f.state.prove(id)).expect("encode"));
         put("state_proof", &format!("proof_{i:02}"), &v);
     }
+}
+
+/// Frames of every type, alone and concatenated; read size selector first.
+fn p2p_seeds(p: &RustCryptoProvider) {
+    use qorion_block::{Block, BlockHeader};
+    use qorion_hashing::Hash32;
+    use qorion_network::auth::{make_hello, seal};
+    use qorion_network::message::{GetBlocks, Limits, Message, Role, SealedBlock, Status};
+    let limits = Limits::new(1 << 20);
+    let (sk, pk) =
+        PolicySecretKey::generate(p, SignaturePolicy::HybridEd25519MlDsa65).expect("keygen");
+    let node = PolicySigner::new(p, &sk, &pk).expect("signer");
+    let (usk, upk) = PolicySecretKey::generate(p, SignaturePolicy::Ed25519).expect("keygen");
+    let user = PolicySigner::new(p, &usk, &upk).expect("signer");
+    let tx = TransactionBody {
+        version: TX_VERSION,
+        chain_id: ChainId(1),
+        sender: AccountId::of(&upk),
+        policy: SignaturePolicy::Ed25519,
+        nonce: Nonce(0),
+        valid_until: Height(10),
+        payload: Payload::Transfer {
+            recipient: AccountId([7; 32]),
+            amount: Amount(1),
+        },
+    }
+    .sign(&user)
+    .expect("sign");
+    let chain = Hash32([5; 32]);
+    let block = Block {
+        header: BlockHeader {
+            version: 1,
+            chain_id: ChainId(1),
+            height: Height(1),
+            parent: Hash32([1; 32]),
+            tx_count: 1,
+            tx_root: Hash32([2; 32]),
+            state_root: Hash32([3; 32]),
+        },
+        txs: vec![tx.clone()],
+    };
+    let messages = [
+        Message::Hello(make_hello(&node, &[9; 32], chain, Role::Client).expect("hello")),
+        Message::Status(Status {
+            height: 3,
+            tip: Hash32([4; 32]),
+        }),
+        Message::Transaction(tx),
+        Message::Block(SealedBlock {
+            seal: seal(&node, &chain, &block).expect("seal"),
+            block,
+        }),
+        Message::GetBlocks(GetBlocks { from: 1, count: 16 }),
+    ];
+    let mut all = vec![7u8];
+    for (i, m) in messages.iter().enumerate() {
+        let f = m.to_frame(&limits).expect("frame");
+        let mut v = vec![u8::try_from(i * 50).unwrap_or(0)];
+        v.extend_from_slice(&f);
+        put("p2p_frames", &format!("type_{}", m.type_byte()), &v);
+        all.extend_from_slice(&f);
+    }
+    put("p2p_frames", "all_types", &all);
 }

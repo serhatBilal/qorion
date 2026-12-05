@@ -26,6 +26,7 @@ qorion-transaction = { path = "../crates/qorion-transaction" }
 qorion-block = { path = "../crates/qorion-block" }
 qorion-state = { path = "../crates/qorion-state" }
 qorion-runtime = { path = "../crates/qorion-runtime" }
+qorion-network = { path = "../crates/qorion-network" }
 
 [profile.release]
 debug = 1
@@ -83,6 +84,13 @@ bench = false
 [[bin]]
 name = "make_seeds"
 path = "src/make_seeds.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "p2p_frames"
+path = "fuzz_targets/p2p_frames.rs"
 test = false
 doc = false
 bench = false

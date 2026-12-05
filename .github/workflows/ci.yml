@@ -31,6 +31,6 @@ jobs:
         working-directory: fuzz
         run: |
           mkdir -p corpus/merkle_verify
-          for t in signed_transaction transaction_body crypto_objects chain_objects merkle_verify ed25519_agreement state_proof; do
+          for t in signed_transaction transaction_body crypto_objects chain_objects merkle_verify ed25519_agreement state_proof p2p_frames; do
             cargo +nightly fuzz run "$t" "corpus/$t" -- -max_total_time=60 -rss_limit_mb=4096
           done

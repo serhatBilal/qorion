@@ -1,7 +1,8 @@
-# Threat model (M0)
+# Threat model (M0–M3)
 
-Scope: the cryptography SDK (`qorion-crypto`, providers) and the EXP-001 harness. No node,
-network, consensus or storage exists yet; their threat models are added with those milestones.
+Scope: the cryptography SDK (`qorion-crypto`, providers), the protocol crates (M1), the
+single-node chain and its storage (M2), and the permissioned devnet network (M3,
+`qorion-network`, RFC-0005). There is no consensus yet (M4).
 
 ## Assets
 * Account secret keys (seeds) and prepared/expanded signing keys in memory.
@@ -18,6 +19,10 @@ network, consensus or storage exists yet; their threat models are added with tho
 4. **Implementation-flaw adversary**: exploits a bug in one implementation (e.g. a verification
    difference between two providers, a non-constant-time operation).
 5. **Local observer**: reads logs, crash dumps, swap.
+6. **Network attacker on the devnet** (M3): reads, drops, injects and relays TCP traffic
+   between nodes, and connects to any node. A future quantum attacker of this kind can forge
+   Ed25519 signatures in real time.
+7. **Malicious admitted peer** (M3): holds a configured follower key and runs modified code.
 
 ## Security assumptions (explicit)
 * FIPS 203/204/205 algorithms are secure at their claimed categories; the implementations used
@@ -45,6 +50,10 @@ network, consensus or storage exists yet; their threat models are added with tho
 | consensus split on key registration | one registration rule (`validate_policy_public_key`, ADR-0011 amendment), conformance test, differential fuzzing | providers |
 | non-canonical encodings, length-field exhaustion | canonical codec, bounds before allocation, canonicality tests | `qorion-codec`, ADR-0010 |
 | vulnerable dependencies | `cargo audit`, `cargo deny` | `infrastructure/scripts/check.sh` |
+| outsiders connecting, impersonating a peer, relaying or reflecting authentication (M3) | Hello: hybrid signature over the TLS exporter, chain and role, checked against the network file before any other message; dial-direction rule | `qorion-network` `auth`, `conn`; RFC-0005 §3 |
+| harvest-now-decrypt-later, classical downgrade of the session key (M3) | TLS 1.3, X25519MLKEM768 as the only group (a classical-only client is refused, test) | `qorion-network` `tls`, ADR-0013 |
+| a follower injecting blocks (M3) | authority seal over chain and block id, verified before execution; full block validation; a bad seal or an invalid sealed block disconnects the sender | `qorion-network` `service`, RFC-0005 §5 |
+| oversized or malformed messages (M3) | per-type frame maximums checked from the head before buffering; canonical decoding; outbound queue bound (a non-reading peer is dropped); 5 s Hello deadline; 16 pending handshakes; 30 s idle timeout | `qorion-network` `message`, `conn`, `service`; fuzz target `p2p_frames` |
 
 ## Known gaps (open)
 * **Migration window**: an account whose current algorithm is broken can be taken over by a
@@ -84,8 +93,17 @@ network, consensus or storage exists yet; their threat models are added with tho
   compiler (moves); no `mlock`.
 * **Replay**: addressed by the transaction layer (RFC-0002: nonce, chain id, validity
   window); enforcement of the nonce advance is in the state transition (M2).
+* **Devnet authentication protocol is our own (M3)**: the Hello (RFC-0005 §3) follows the TLS
+  exporter channel-binding pattern but has had no review outside this project. Its security
+  argument is a sketch, and the custom TLS verifier accepts any TLS-level key by design.
+* **No consensus (M3)**: one authority seals blocks. If it stops, the chain stops. If it
+  equivocates, followers log the conflict but can split. A malicious admitted peer can
+  withhold blocks and transactions or flood within the frame and queue bounds. There are no
+  per-peer rate limits or peer scoring yet (RFC-0005 §7).
+* **Network file is trusted**: whoever can edit a node's network file decides which keys it
+  admits and which key it accepts seals from.
 * **Spam**: no fees exist (no economics), so nothing prices transactions; a permissioned
   devnet is assumed until a fee design exists (RFC-0002 §7).
 
-## Non-goals in M0
-Network, consensus, storage, wallets, any production key handling.
+## Non-goals so far
+Consensus (M4), public networks, wallets, any production key handling.
