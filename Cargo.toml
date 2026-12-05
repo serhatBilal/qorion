@@ -25,6 +25,7 @@ members = [
     "experiments/EXP-003-transaction-overhead",
     "experiments/EXP-006-sparse-state-commitment",
     "experiments/EXP-007-devnet-network",
+    "experiments/EXP-008-malicious-peer",
 ]
 
 [workspace.package]

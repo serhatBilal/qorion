@@ -530,6 +530,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "qorion-exp008"
+version = "0.0.1"
+dependencies = [
+ "qorion-bench-common",
+ "qorion-block",
+ "qorion-codec",
+ "qorion-crypto",
+ "qorion-crypto-provider-aws-lc",
+ "qorion-hashing",
+ "qorion-network",
+ "qorion-node",
+ "qorion-primitives",
+ "qorion-runtime",
+ "qorion-state",
+ "qorion-transaction",
+ "rustls",
+ "serde",
+ "serde_json",
+ "zeroize",
+]
+
+[[package]]
 name = "qorion-hashing"
 version = "0.0.1"
 dependencies = [
