@@ -1,0 +1,16 @@
+# Feasibility prototype for docs/research/network-transport.md. Not part of the workspace and
+# not product code: run with `cargo +1.97.1 run --release -- 500` from this directory.
+[package]
+name = "transport-prototype"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rustls = { version = "=0.23.48", default-features = false, features = ["aws_lc_rs", "std"] }
+aws-lc-rs = "=1.19.0"
+
+[profile.release]
+codegen-units = 1
+
+[workspace]

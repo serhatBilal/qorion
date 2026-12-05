@@ -2,6 +2,15 @@
 
 ## M2 (in progress, unreleased)
 
+### Proposed (M3, awaiting approval)
+* **Peer-to-peer transport comparison** (`docs/research/network-transport.md`): libp2p vs
+  QUIC (quinn + rustls) vs TCP + rustls, from crate sources and dependency trees. libp2p
+  offers no post-quantum or hybrid peer identity and exposes no TLS exporter to bind one to.
+  Recommended: TLS 1.3 over TCP with rustls, X25519MLKEM768 as the only key-exchange group,
+  QORION hybrid authentication bound to the TLS exporter, no async runtime. That adds 5 crates
+  to the workspace (libp2p would add 178). Feasibility prototype: 0.43 ms per handshake, and a
+  classical-only client is refused. No dependency has been added yet.
+
 ### Fixed
 * **Second Ed25519 provider disagreement, on key validity**: AWS-LC's provider checked only
   the length of an Ed25519 public key in `validate_public_key`, RustCrypto rejected non-points
