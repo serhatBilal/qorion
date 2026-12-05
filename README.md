@@ -3,7 +3,9 @@
 Open-source, research-driven blockchain infrastructure built around post-quantum cryptography
 and cryptographic agility, written in Rust.
 
-> **Status: Milestone M3 in progress** (M0 to M2 done). What exists: an
+> **Status: closed, not maintained (2026-12-05).** Development stopped during M3; the code is
+> published as is, for reading and reuse under the license. Issues and pull requests are not
+> expected to be answered. What exists: an
 > algorithm-independent post-quantum cryptography SDK with two providers, a
 > conformance/negative/differential test suite and third-party vectors; benchmark harnesses and
 > results (EXP-001, EXP-003, EXP-005 to EXP-008); the canonical codec, protocol hashing, Merkle

@@ -1,21 +1,17 @@
 # Security policy
 
 ## Status
-QORION is pre-alpha research software. It has **not** been audited. Do not use it to protect
-real assets. No production network or mainnet will be released without an independent external
-security review.
+**The project is closed and not maintained (2026-12-05).** QORION is pre-alpha research
+software. It has **not** been audited. Do not use it to protect real assets. No network, token
+or release will follow.
 
 ## Reporting a vulnerability
-Please report vulnerabilities **privately**: use GitHub's private vulnerability reporting
-("Security" → "Report a vulnerability") on the QORION repository. Do not open a public issue.
-(The repository is not public yet; until it is, contact the maintainer through the private
-repository.)
+There is no maintainer who will fix vulnerabilities. If you reuse this code, you are
+responsible for its security. If you still want to report something, use GitHub's private
+vulnerability reporting ("Security" → "Report a vulnerability") rather than a public issue;
+no reply or fix is promised.
 
-Include: affected component and commit, description, reproduction steps or proof of concept,
-and impact. Expect an acknowledgement within 7 days. Please allow time for a fix before public
-disclosure; we will credit reporters unless they prefer otherwise.
-
-Vulnerabilities in upstream libraries (RustCrypto, ed25519-dalek, AWS-LC) should also be
+Vulnerabilities in upstream libraries (RustCrypto, ed25519-dalek, AWS-LC, rustls) should be
 reported to their maintainers.
 
 ## Scope
@@ -25,5 +21,5 @@ The threat model and known gaps are in `docs/security/threat-model.md`.
 ## Practices
 `cargo audit`, `cargo deny`, conformance and negative tests for every provider, differential
 testing between independent implementations, zeroization of secrets, no secrets in logs or
-errors, strict canonical decoding. Planned: fuzzing, known-answer tests (ACVP, Wycheproof),
+errors, strict canonical decoding, fuzzing, known-answer tests (ACVP, Wycheproof). Never done:
 constant-time analysis.

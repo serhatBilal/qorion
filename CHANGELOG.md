@@ -1,6 +1,11 @@
 # Changelog
 
-## M2 (in progress, unreleased)
+## Project closed (2026-12-05)
+Development stopped during M3. The repository is published as is and is not maintained.
+Nothing was released, and nothing has been audited. The open items in
+`docs/security/threat-model.md` stay open.
+
+## M2 and M3 (unreleased)
 
 ### Added (M3)
 * `qorion-network` (RFC-0005), the first M3 code:

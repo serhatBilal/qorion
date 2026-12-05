@@ -1,6 +1,9 @@
 # Contributing to QORION
 
-Thank you for your interest. QORION values correctness and security over speed of development.
+**The project is closed (2026-12-05): contributions are not reviewed or merged.** Fork it
+if you want to continue. The rules below describe how it was built.
+
+QORION values correctness and security over speed of development.
 
 ## Before you start
 * Read `docs/architecture/overview.md`, the ADRs in `docs/adr/` and the threat model.
