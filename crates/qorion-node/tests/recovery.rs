@@ -321,3 +321,41 @@ fn an_invalid_import_stores_nothing() {
     fs::remove_dir_all(&a).unwrap();
     fs::remove_dir_all(&b).unwrap();
 }
+
+#[test]
+fn certificates_are_stored_with_their_blocks_and_survive_reopen() {
+    let f = Fixture::new();
+    let (a, b) = (tmpdir("cert-a"), tmpdir("cert-b"));
+    let mut src = Node::init(&a, &f.genesis, P, CFG).unwrap();
+    let (block, cert, _) = src
+        .produce_certified([f.pay(0)], |b| {
+            Ok::<_, String>(b.header.id().unwrap().0.to_vec())
+        })
+        .unwrap();
+    assert_eq!(cert, block.header.id().unwrap().0.to_vec());
+    // a failing certificate callback stores nothing
+    let failed = src.produce_certified([f.pay(1)], |_| Err::<Vec<u8>, _>("no key"));
+    assert!(matches!(failed, Err(NodeError::Certificate(_))));
+    assert_eq!(src.head().height, Height(1));
+    // a certificate over the limit is refused by the store
+    let big = vec![0u8; qorion_storage::MAX_CERTIFICATE_BYTES + 1];
+    assert!(matches!(
+        src.produce_certified([f.pay(1)], |_| Ok::<_, String>(big.clone())),
+        Err(NodeError::Storage(StorageError::TooLarge))
+    ));
+    drop(src);
+    let mut src = open(&a).unwrap().0;
+    assert_eq!(src.head().height, Height(1));
+    assert_eq!(
+        src.block_with_certificate(1).unwrap(),
+        (block.clone(), cert.clone())
+    );
+    // imported with its certificate on another node
+    let mut dst = Node::init(&b, &f.genesis, P, CFG).unwrap();
+    dst.import_certified(&block, &cert).unwrap();
+    drop(dst);
+    let mut dst = open(&b).unwrap().0;
+    assert_eq!(dst.block_with_certificate(1).unwrap().1, cert);
+    fs::remove_dir_all(&a).unwrap();
+    fs::remove_dir_all(&b).unwrap();
+}

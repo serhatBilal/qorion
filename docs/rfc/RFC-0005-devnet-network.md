@@ -141,7 +141,14 @@ The authority builds a block from its mempool (§6), seals it, stores block and 
 together, applies it, and sends it to all peers. A node that receives a SealedBlock at its
 height + 1 verifies the seal against the configured authority key under
 `HybridEd25519MlDsa65`, imports the block with full validation (`execute_block`), stores block
-and seal together, and relays them to every peer except the sender.
+and seal together, and announces its new height with Status.
+
+**Blocks are pushed once, then pulled.** The authority pushes each block to every peer it is
+connected to. Followers do not forward full blocks. A follower that missed a push (its link
+to the authority was down, or it restarted) sees a greater height in some peer's Status and
+requests the missing blocks from that peer (§4 GetBlocks), at most one request at a time.
+In a full mesh, flooding would send each 1 MiB block to every follower n − 1 times. This way
+it is sent once, plus one extra round trip on the repair path.
 * **Below or at its height:** if the block id differs from the stored one, the node logs a
   conflicting sealed block (evidence of equivocation) and keeps its chain.
 * **Above height + 1:** the node asks the sender for the missing range (§4 GetBlocks).

@@ -16,6 +16,7 @@ members = [
     "crates/qorion-runtime",
     "crates/qorion-storage",
     "crates/qorion-node",
+    "crates/qorion-network",
     "crates/qorion-cli",
     "crates/qorion-crypto-provider-rust",
     "crates/qorion-crypto-provider-aws-lc",
@@ -45,6 +46,7 @@ qorion-block = { path = "crates/qorion-block" }
 qorion-runtime = { path = "crates/qorion-runtime" }
 qorion-storage = { path = "crates/qorion-storage" }
 qorion-node = { path = "crates/qorion-node" }
+qorion-network = { path = "crates/qorion-network" }
 qorion-crypto-provider-rust = { path = "crates/qorion-crypto-provider-rust" }
 qorion-crypto-provider-aws-lc = { path = "crates/qorion-crypto-provider-aws-lc" }
 
@@ -58,6 +60,8 @@ aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["aws-lc
 # version ed25519-dalek already uses.
 curve25519-dalek = { version = "=5.1.0", default-features = false }
 sha3 = { version = "0.12", default-features = false }
+# Peer transport (ADR-0013): TLS 1.3 on the aws-lc-rs provider, X25519MLKEM768 only.
+rustls = { version = "=0.23.48", default-features = false, features = ["aws_lc_rs", "std"] }
 zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
 getrandom = { version = "0.4", features = ["sys_rng"] }
 rand_core = { version = "0.10", default-features = false }

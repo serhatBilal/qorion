@@ -72,11 +72,15 @@ pub enum Domain {
     /// Integrity check of a record in a node's local storage (not part of the protocol, but
     /// registered here so that it cannot collide with a protocol domain).
     StorageRecord,
+    /// A peer's Hello: the message its hybrid key signs over the TLS exporter (RFC-0005 §3).
+    P2pAuth,
+    /// The devnet authority's seal over a block id (RFC-0005 §5).
+    BlockSeal,
 }
 
 impl Domain {
     /// Every domain, for uniqueness tests.
-    pub const ALL: [Domain; 11] = [
+    pub const ALL: [Domain; 13] = [
         Self::TxId,
         Self::TxSigning,
         Self::MerkleLeaf,
@@ -88,6 +92,8 @@ impl Domain {
         Self::StateEmpty,
         Self::Genesis,
         Self::StorageRecord,
+        Self::P2pAuth,
+        Self::BlockSeal,
     ];
 
     /// The ASCII domain string.
@@ -105,6 +111,8 @@ impl Domain {
             Self::StateEmpty => "QORION/state-empty/v1",
             Self::Genesis => "QORION/genesis/v1",
             Self::StorageRecord => "QORION/storage-record/v1",
+            Self::P2pAuth => "QORION/p2p-auth/v1",
+            Self::BlockSeal => "QORION/block-seal/v1",
         }
     }
 

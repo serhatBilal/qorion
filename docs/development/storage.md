@@ -8,7 +8,9 @@ and state roots must agree.
 
 ```text
 <dir>/genesis.bin                 record("QGEN", Genesis encoding)
-<dir>/blocks.log                  record("QBLK", Block encoding)*, the i-th holds height i + 1
+<dir>/blocks.log                  record("QBK2", StoredBlock)*, the i-th holds height i + 1
+       StoredBlock = Block encoding | certificate: bytes(≤ 65 536)
+                     (empty on a single node; the authority's seal on the devnet, RFC-0005 §5)
 <dir>/snapshot-<height:020>.bin   record("QSNP", height:u64 | block_id:[32] | State snapshot)
 
 record(magic, p) = magic:[4] | len:u32 | header_check:[4] | p | check:[32]
@@ -23,8 +25,10 @@ used only if its block id and state root match the stored block at its height.
 ## Write path
 
 1. Build the block (`produce`) or validate it (`import`) against the in-memory state.
-2. Append the record to `blocks.log` and `sync_data`. **The block is committed when this
-   returns.**
+2. Append the record (block and certificate together) to `blocks.log` and `sync_data`.
+   **The block is committed when this returns.** Logs written before the certificate was
+   added (`QBLK` records) are reported as corrupt rather than misread; re-create them from
+   their genesis file.
 3. Apply the changes in memory.
 4. Every `snapshot_interval` blocks: write the snapshot to `*.tmp`, `sync_all`, rename, sync
    the directory; delete all but the newest two snapshots.

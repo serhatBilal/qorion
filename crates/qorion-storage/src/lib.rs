@@ -2,7 +2,8 @@
 //!
 //! ```text
 //! <dir>/genesis.bin                 record("QGEN", Genesis encoding)
-//! <dir>/blocks.log                  record("QBLK", Block encoding)*, the i-th at height i + 1
+//! <dir>/blocks.log                  record("QBK2", StoredBlock)*, the i-th at height i + 1
+//!        StoredBlock                Block encoding | certificate: bytes(≤ 65 536)
 //! <dir>/snapshot-<height:020>.bin   record("QSNP", Snapshot encoding)
 //!        Snapshot                   height:u64 | block_id:[32] | State snapshot encoding
 //! record(magic, p) = magic:[4] | len:u32 | header_check:[4] | p | check:[32]   (frame.rs)
@@ -40,6 +41,9 @@ const GENESIS_FILE: &str = "genesis.bin";
 const LOG_FILE: &str = "blocks.log";
 const SNAPSHOT_PREFIX: &str = "snapshot-";
 const SNAPSHOT_SUFFIX: &str = ".bin";
+/// Largest certificate stored with a block (the devnet seal of RFC-0005 §5 is about 3.4 KB;
+/// the bound leaves room for a quorum certificate, M4).
+pub const MAX_CERTIFICATE_BYTES: usize = 65_536;
 /// Number of snapshots kept; older ones are deleted after a new one is written.
 pub const SNAPSHOTS_KEPT: usize = 2;
 
@@ -240,12 +244,14 @@ impl Store {
         u64::try_from(self.index.len()).unwrap_or(u64::MAX)
     }
 
-    /// Append the next block and make it durable. The block must already be validated; the
-    /// store only checks that its height follows.
+    /// Append the next block with its certificate (opaque bytes, empty for a single node; the
+    /// devnet authority's seal, RFC-0005) and make both durable together. The block must
+    /// already be validated; the store only checks that its height follows.
     ///
     /// # Errors
-    /// [`StorageError::WrongHeight`]; I/O and encoding failures.
-    pub fn append(&mut self, block: &Block) -> Result<(), StorageError> {
+    /// [`StorageError::WrongHeight`]; [`StorageError::TooLarge`] for a certificate over
+    /// [`MAX_CERTIFICATE_BYTES`]; I/O and encoding failures.
+    pub fn append(&mut self, block: &Block, certificate: &[u8]) -> Result<(), StorageError> {
         let expected = self.height().checked_add(1).ok_or(StorageError::TooLarge)?;
         if block.header.height.0 != expected {
             return Err(StorageError::WrongHeight {
@@ -253,7 +259,13 @@ impl Store {
                 found: block.header.height.0,
             });
         }
-        let payload = encode_to_vec(block)?;
+        if certificate.len() > MAX_CERTIFICATE_BYTES {
+            return Err(StorageError::TooLarge);
+        }
+        let mut w = Writer::new();
+        block.encode(&mut w)?;
+        w.bytes(certificate, MAX_CERTIFICATE_BYTES)?;
+        let payload = w.finish();
         let rec = Frame::encode(MAGIC_BLOCK, &payload)?;
         let path = self.dir.join(LOG_FILE);
         self.log
@@ -271,9 +283,20 @@ impl Store {
     /// The stored block at `height` (1 ..= [`Self::height`]).
     ///
     /// # Errors
+    /// As [`Self::block_with_certificate`].
+    pub fn block(&mut self, height: u64) -> Result<Block, StorageError> {
+        Ok(self.block_with_certificate(height)?.0)
+    }
+
+    /// The stored block at `height` (1 ..= [`Self::height`]) and its certificate.
+    ///
+    /// # Errors
     /// [`StorageError::NoSuchBlock`]; I/O failures; [`StorageError::Corrupt`] if the record no
     /// longer checks.
-    pub fn block(&mut self, height: u64) -> Result<Block, StorageError> {
+    pub fn block_with_certificate(
+        &mut self,
+        height: u64,
+    ) -> Result<(Block, Vec<u8>), StorageError> {
         let i = height
             .checked_sub(1)
             .and_then(|i| usize::try_from(i).ok())
@@ -295,11 +318,14 @@ impl Store {
             offset,
         };
         let (payload, _) = Frame::decode(MAGIC_BLOCK, &buf).map_err(|_| corrupt())?;
-        let block = decode_exact::<Block>(payload)?;
+        let mut r = Reader::new(payload);
+        let block = Block::decode(&mut r)?;
+        let certificate = r.bytes(MAX_CERTIFICATE_BYTES)?.to_vec();
+        r.finish()?;
         if block.header.height.0 != height {
             return Err(corrupt());
         }
-        Ok(block)
+        Ok((block, certificate))
     }
 
     /// Write a snapshot atomically and delete all but the newest [`SNAPSHOTS_KEPT`].

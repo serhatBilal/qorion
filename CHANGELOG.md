@@ -3,6 +3,21 @@
 ## M2 (in progress, unreleased)
 
 ### Added (M3)
+* `qorion-network` (RFC-0005), the first M3 code:
+  * TLS 1.3 over TCP with rustls 0.23.48, X25519MLKEM768 only, ephemeral raw public keys;
+  * Hello authentication: a hybrid signature over the TLS exporter, checked against the
+    network file;
+  * frames with per-type maximums checked before buffering;
+  * authority-sealed blocks, mempool, push-then-pull block sync, and a service with
+    reader/writer threads per peer.
+  
+  Tests: four-node propagation, a restarted follower syncing 40 blocks, refused strangers,
+  other chains and wrong dial directions, a follower's forged seal, a classical-only TLS
+  client, and every Hello rejection path. Mutation check: 6 of 7 security checks are caught;
+  the 7th is equivalent (a SHA3-256 collision would be needed).
+* Storage: block records carry a certificate (the seal) next to the block (`QBK2`). Logs
+  written by earlier builds are reported as corrupt, not misread. Hash domains `p2p-auth` and
+  `block-seal` added.
 * ADR-0013 (accepted by the maintainer): TLS 1.3 over TCP with rustls, X25519MLKEM768 only,
   peers admitted by a hybrid signature over the TLS exporter; libp2p and Protobuf dropped
   from the plan.

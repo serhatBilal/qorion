@@ -19,6 +19,8 @@ from this registry. Adding a domain is a protocol change; changing one is a brea
 | `QORION/state-empty/v1` | empty | empty state subtree (RFC-0004) |
 | `QORION/genesis/v1` | `Genesis` encoding | genesis block's `parent` field (RFC-0003) |
 | `QORION/storage-record/v1` | record header ‖ payload | integrity check of local storage records (`docs/development/storage.md`; not consensus) |
+| `QORION/p2p-auth/v1` | TLS exporter ‖ version:u16 ‖ chain:[32] ‖ role:u8 | message a peer's hybrid key signs in its Hello (RFC-0005 §3; devnet network, not consensus) |
+| `QORION/block-seal/v1` | chain:[32] ‖ block id | message the devnet authority signs to seal a block (RFC-0005 §5) |
 
 The transaction signing message is not a hash: it is `"QORION/tx-signing/v1" || 0x00 ||
 TransactionBody encoding`, signed by the policy layer (each algorithm hashes internally).

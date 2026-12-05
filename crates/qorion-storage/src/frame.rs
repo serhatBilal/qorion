@@ -14,7 +14,9 @@ use qorion_codec::CodecError;
 use qorion_hashing::{Domain, hash};
 
 pub(crate) const MAGIC_GENESIS: [u8; 4] = *b"QGEN";
-pub(crate) const MAGIC_BLOCK: [u8; 4] = *b"QBLK";
+/// Version 2 of the block record (block and certificate). Version 1 (`QBLK`, block only) is
+/// not read: a log written by an earlier build is reported as corrupt, not misread.
+pub(crate) const MAGIC_BLOCK: [u8; 4] = *b"QBK2";
 pub(crate) const MAGIC_SNAPSHOT: [u8; 4] = *b"QSNP";
 const HEADER: usize = 12;
 const CHECK: usize = 32;

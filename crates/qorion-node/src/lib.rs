@@ -55,6 +55,8 @@ pub enum NodeError {
     },
     /// A block to import (or a built block) is invalid.
     InvalidBlock(RuntimeError),
+    /// The certificate callback of [`Node::produce_certified`] failed.
+    Certificate(String),
 }
 
 impl From<StorageError> for NodeError {
@@ -72,6 +74,7 @@ impl core::fmt::Display for NodeError {
                 write!(f, "stored block {height} does not validate: {error}")
             }
             Self::InvalidBlock(e) => write!(f, "invalid block: {e}"),
+            Self::Certificate(e) => write!(f, "block certificate: {e}"),
         }
     }
 }
@@ -208,6 +211,23 @@ impl<P: SignatureProvider> Node<P> {
         &mut self,
         candidates: impl IntoIterator<Item = SignedTransaction>,
     ) -> Result<(Block, Vec<Rejected>), NodeError> {
+        let (block, _, rejected) =
+            self.produce_certified(candidates, |_| Ok::<_, NodeError>(Vec::new()))?;
+        Ok((block, rejected))
+    }
+
+    /// As [`Self::produce`], storing the certificate `certify` returns for the built block
+    /// (the devnet authority's seal, RFC-0005 §5) durably with it. Returns the block, the
+    /// certificate and the rejected candidates.
+    ///
+    /// # Errors
+    /// As [`Self::produce`]; [`NodeError::Certificate`] if `certify` fails (nothing is
+    /// stored).
+    pub fn produce_certified<E: core::fmt::Display>(
+        &mut self,
+        candidates: impl IntoIterator<Item = SignedTransaction>,
+        certify: impl FnOnce(&Block) -> Result<Vec<u8>, E>,
+    ) -> Result<(Block, Vec<u8>, Vec<Rejected>), NodeError> {
         let built = build_block(
             &self.provider,
             &self.params,
@@ -216,11 +236,13 @@ impl<P: SignatureProvider> Node<P> {
             candidates,
         )
         .map_err(NodeError::InvalidBlock)?;
-        self.store.append(&built.block)?;
+        let certificate =
+            certify(&built.block).map_err(|e| NodeError::Certificate(e.to_string()))?;
+        self.store.append(&built.block, &certificate)?;
         self.state.apply(built.changes);
         self.head = built.block.header;
         self.maybe_snapshot()?;
-        Ok((built.block, built.rejected))
+        Ok((built.block, certificate, built.rejected))
     }
 
     /// Validate `block` as the next block, make it durable and apply it.
@@ -228,6 +250,15 @@ impl<P: SignatureProvider> Node<P> {
     /// # Errors
     /// [`NodeError::InvalidBlock`] (nothing is stored); storage failures.
     pub fn import(&mut self, block: &Block) -> Result<(), NodeError> {
+        self.import_certified(block, &[])
+    }
+
+    /// As [`Self::import`], storing `certificate` durably with the block. The caller has
+    /// checked the certificate (the node does not interpret it).
+    ///
+    /// # Errors
+    /// As [`Self::import`].
+    pub fn import_certified(&mut self, block: &Block, certificate: &[u8]) -> Result<(), NodeError> {
         let changes = qorion_runtime::execute_block(
             &self.provider,
             &self.params,
@@ -236,7 +267,7 @@ impl<P: SignatureProvider> Node<P> {
             block,
         )
         .map_err(NodeError::InvalidBlock)?;
-        self.store.append(block)?;
+        self.store.append(block, certificate)?;
         self.state.apply(changes);
         self.head = block.header;
         self.maybe_snapshot()
@@ -315,5 +346,19 @@ impl<P: SignatureProvider> Node<P> {
     /// Storage failures.
     pub fn block(&mut self, height: u64) -> Result<Block, NodeError> {
         Ok(self.store.block(height)?)
+    }
+
+    /// The stored block at `height` (1 ..= head height) and its certificate.
+    ///
+    /// # Errors
+    /// Storage failures.
+    pub fn block_with_certificate(&mut self, height: u64) -> Result<(Block, Vec<u8>), NodeError> {
+        Ok(self.store.block_with_certificate(height)?)
+    }
+
+    /// The provider the node validates with.
+    #[must_use]
+    pub fn provider(&self) -> &P {
+        &self.provider
     }
 }
