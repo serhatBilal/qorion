@@ -25,6 +25,20 @@
   and limits, authority-sealed blocks, mempool, sync), with its fault model stated (not
   consensus). EXP-007 hypotheses registered before implementation.
 
+* **EXP-007 evaluated** (`results/EXP-007/2026-12-05/`).
+  * Accepted:
+    * H1: peer connection with TLS 1.3, X25519MLKEM768 and hybrid Hellos takes 0.94 ms;
+    * H2: 2 073 MB/s on one connection;
+    * H4: a transaction hop takes 0.21 ms.
+  * **Rejected:**
+    * H3: propagation exceeds single-node execution by 27.8 ms with 4 nodes and 34.6 ms with
+      8 nodes (limits 10 and 15);
+    * H5: syncing 200 blocks costs 1.44× execution (limit 1.25).
+  * Post-hoc diagnostics put the excess in the durable append (5.6 ms per block) and in
+    co-located nodes sharing the CPU. Network work is 1–2.5 ms per block.
+* `qorion run` and `qorion submit`: a networked devnet node and the way to hand it
+  transactions. Fuzz target `p2p_frames`. Threat model extended to M3.
+
 ### Proposed (M3, approved; see ADR-0013)
 * **Peer-to-peer transport comparison** (`docs/research/network-transport.md`): libp2p vs
   QUIC (quinn + rustls) vs TCP + rustls, from crate sources and dependency trees. libp2p

@@ -6,7 +6,7 @@ and cryptographic agility, written in Rust.
 > **Status: Milestone M3 in progress** (M0 to M2 done). What exists: an
 > algorithm-independent post-quantum cryptography SDK with two providers, a
 > conformance/negative/differential test suite and third-party vectors; benchmark harnesses and
-> results (EXP-001, EXP-003, EXP-005, EXP-006); the canonical codec, protocol hashing, Merkle
+> results (EXP-001, EXP-003, EXP-005, EXP-006, EXP-007); the canonical codec, protocol hashing, Merkle
 > trees and the version-1 transaction format (RFC-0002); the block format, account state with
 > a sparse Merkle commitment, a deterministic state transition with key rotation (RFC-0003,
 > RFC-0004), crash-safe file storage and a single-node chain; and, from M3, a **permissioned
@@ -58,6 +58,7 @@ crates/qorion-cli                    `qorion` tool: keys, genesis, transactions,
 experiments/EXP-001-signature-benchmark   signature benchmark harness (binary `exp001`)
 experiments/EXP-003-transaction-overhead  transaction/block overhead harness (binary `exp003`)
 experiments/EXP-006-sparse-state-commitment  state commitment cost harness (binary `exp006`)
+experiments/EXP-007-devnet-network     devnet network cost harness (binary `exp007`)
 experiments/bench-common             statistics, environment record, frequency monitoring
 docs/{architecture,adr,rfc,protocol,security,research,experiments,development}
 fuzz/                                cargo-fuzz targets (nightly, separate workspace)

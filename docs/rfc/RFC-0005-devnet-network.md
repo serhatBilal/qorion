@@ -2,7 +2,10 @@
 
 Status: Draft (M3). Transport decision: ADR-0013, from the comparison in
 `docs/research/network-transport.md`. Depends on RFC-0001 (signature policies), RFC-0002
-(transactions) and RFC-0003 (blocks). Evaluated by EXP-007.
+(transactions) and RFC-0003 (blocks). Implemented in `qorion-network`. Evaluated by EXP-007:
+authentication and transport are cheap (H1, H2 and H4 accepted). Propagation and sync cost
+more than execution alone, because of the durable append and of co-located nodes sharing a CPU
+(H3 and H5 rejected).
 
 ## 1. Scope and fault model
 
@@ -189,7 +192,8 @@ transactions are dropped.
 | idle | 30 s without any frame |
 
 Per-peer rate limits beyond these are left out of version 1. Admitted peers are configured
-operators, and EXP-007 measures what a flooding peer costs.
+operators. What a flooding peer costs has **not** been measured: EXP-007 measures honest
+traffic only, and this is an open item.
 
 ## 8. Hash domains
 

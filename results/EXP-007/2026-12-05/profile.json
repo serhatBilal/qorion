@@ -1,0 +1,13 @@
+{
+  "name": "full",
+  "connect_reps": 200,
+  "stream_reps": 5,
+  "stream_frames": 64,
+  "propagate_nodes": [
+    4,
+    8
+  ],
+  "propagate_blocks": 15,
+  "tx_hops": 200,
+  "sync_blocks": 200
+}

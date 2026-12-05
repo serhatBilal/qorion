@@ -1,8 +1,11 @@
 //! EXP-007 harness: cost of the authenticated devnet network (RFC-0005).
 //!
 //! ```text
-//! exp007 run --profile smoke|full --out DIR
+//! exp007 run --profile smoke|full|followup --out DIR [--nodes-dir DIR]
 //! ```
+//!
+//! `--nodes-dir` puts the node directories elsewhere (default: the system temporary
+//! directory); the follow-up uses a tmpfs to take `fsync` out of the measurement.
 //!
 //! Every node runs in this process, with its own threads, store and keys, connected over
 //! loopback TLS. Series and registered hypotheses: `docs/experiments/EXP-007.md`.
@@ -69,10 +72,23 @@ impl Profile {
         tx_hops: 200,
         sync_blocks: 200,
     };
+    /// Post-hoc diagnostics after the full run (not registered): the propagation and sync
+    /// series again, with `execute_parallel`, typically on a tmpfs.
+    const FOLLOWUP: Self = Self {
+        name: "followup",
+        connect_reps: 20,
+        stream_reps: 1,
+        stream_frames: 8,
+        propagate_nodes: &[4, 8],
+        propagate_blocks: 15,
+        tx_hops: 20,
+        sync_blocks: 200,
+    };
     fn by_name(n: &str) -> Option<Self> {
         match n {
             "smoke" => Some(Self::SMOKE),
             "full" => Some(Self::FULL),
+            "followup" => Some(Self::FOLLOWUP),
             _ => None,
         }
     }
@@ -127,6 +143,9 @@ struct Propagation {
     execute: Summary,
     /// Median `to_last` minus median `execute`.
     overhead_last_ms: f64,
+    /// Diagnostic added after the full run: the same blocks executed by `nodes - 1` threads at
+    /// once (one per follower, as in the devnet), the slowest per block.
+    execute_parallel_slowest: Summary,
 }
 
 #[derive(Debug, Serialize)]
@@ -246,6 +265,50 @@ fn series_decode(frame: &[u8], limits: Limits) -> Result<Summary, String> {
     summarize(&samples).ok_or_else(|| "no samples".into())
 }
 
+/// Diagnostic: each block executed by `k` threads at once, each on its own copy of the
+/// pre-state; the slowest thread's time per block. Separates CPU sharing between co-located
+/// nodes from network cost.
+fn execute_parallel(fix: &Fixture, blocks: &[Block], k: usize) -> Result<Vec<u64>, String> {
+    let (gblock, mut state) =
+        qorion_runtime::genesis(&P, &fix.genesis).map_err(|e| e.to_string())?;
+    let mut parent = gblock.header;
+    let mut out = Vec::new();
+    for b in blocks {
+        let barrier = std::sync::Barrier::new(k);
+        let times: Vec<u64> = std::thread::scope(|s| {
+            let handles: Vec<_> = (0..k)
+                .map(|_| {
+                    let (st, bar) = (state.clone(), &barrier);
+                    s.spawn(move || {
+                        bar.wait();
+                        let t0 = Instant::now();
+                        let r =
+                            qorion_runtime::execute_block(&P, &fix.genesis.params, &st, &parent, b);
+                        (ns(t0.elapsed()), r.is_ok())
+                    })
+                })
+                .collect();
+            handles
+                .into_iter()
+                .map(|h| {
+                    h.join()
+                        .map(|(t, ok)| if ok { t } else { u64::MAX })
+                        .unwrap_or(u64::MAX)
+                })
+                .collect()
+        });
+        if times.contains(&u64::MAX) {
+            return Err("parallel execution failed".into());
+        }
+        out.push(times.into_iter().max().unwrap_or(0));
+        let c = qorion_runtime::execute_block(&P, &fix.genesis.params, &state, &parent, b)
+            .map_err(|e| e.to_string())?;
+        state.apply(c);
+        parent = b.header;
+    }
+    Ok(out)
+}
+
 /// Single-node `execute_block` of `blocks` (heights 1 ..) from genesis: median of 3 per block.
 fn execute_baseline(fix: &Fixture, blocks: &[Block]) -> Result<Vec<u64>, String> {
     let (gblock, mut state) =
@@ -320,6 +383,8 @@ fn series_propagate(
     net.cleanup();
     let exec = execute_baseline(fix, &produced)?;
     let execute = summarize(&exec[1..]).ok_or("no samples")?;
+    let par = execute_parallel(fix, &produced, nodes - 1)?;
+    let execute_parallel_slowest = summarize(&par[1..]).ok_or("no samples")?;
     let to_last = summarize(&to_last).ok_or("no samples")?;
     let overhead_last_ms = (to_last.median_ns - execute.median_ns) / 1e6;
     Ok((
@@ -330,6 +395,7 @@ fn series_propagate(
             to_last,
             execute,
             overhead_last_ms,
+            execute_parallel_slowest,
         },
         produced,
     ))
@@ -412,7 +478,7 @@ fn series_append(fix: &Fixture, blocks: &[Block], tmp: &Path) -> Result<Summary,
     summarize(&samples).ok_or_else(|| "no samples".into())
 }
 
-fn cmd_run(profile_name: &str, out: &Path) -> Result<(), String> {
+fn cmd_run(profile_name: &str, out: &Path, nodes_dir: Option<&Path>) -> Result<(), String> {
     let profile = Profile::by_name(profile_name).ok_or("unknown profile")?;
     if cfg!(debug_assertions) {
         return Err("refusing to benchmark a debug build: use `cargo run --release`".into());
@@ -423,7 +489,13 @@ fn cmd_run(profile_name: &str, out: &Path) -> Result<(), String> {
     for d in ["summary", "raw"] {
         std::fs::create_dir_all(out.join(d)).map_err(|e| e.to_string())?;
     }
-    let tmp = std::env::temp_dir().join(format!("exp007-{}", std::process::id()));
+    let tmp = nodes_dir
+        .map_or_else(std::env::temp_dir, Path::to_path_buf)
+        .join(format!("exp007-{}", std::process::id()));
+    write_json(
+        &out.join("nodes_dir.json"),
+        &tmp.parent().map(|p| p.display().to_string()),
+    )?;
     let environment = env::collect(vec![
         ("aws-lc".into(), "aws-lc-rs 1.19.0".into()),
         (
@@ -535,12 +607,14 @@ fn print_report(r: &Results) {
     );
     for p in &r.propagate {
         println!(
-            "propagate {} nodes: to last {} ms, to each {} ms, execute {} ms, overhead {:.2} ms",
+            "propagate {} nodes: to last {} ms, to each {} ms, execute {} ms, overhead {:.2} ms; {} threads executing at once: slowest {} ms",
             p.nodes,
             ms(p.to_last.median_ns),
             ms(p.to_each.median_ns),
             ms(p.execute.median_ns),
-            p.overhead_last_ms
+            p.overhead_last_ms,
+            p.nodes - 1,
+            ms(p.execute_parallel_slowest.median_ns)
         );
     }
     println!("tx_hop median {} ms", ms(r.tx_hop.median_ns));
@@ -573,10 +647,13 @@ fn main() -> ExitCode {
             Some(out) => cmd_run(
                 get("--profile").as_deref().unwrap_or("smoke"),
                 &PathBuf::from(out),
+                get("--nodes-dir").map(PathBuf::from).as_deref(),
             ),
             None => Err("--out DIR required".into()),
         },
-        _ => Err("usage: exp007 run --profile smoke|full --out DIR".into()),
+        _ => Err(
+            "usage: exp007 run --profile smoke|full|followup --out DIR [--nodes-dir DIR]".into(),
+        ),
     };
     match r {
         Ok(()) => ExitCode::SUCCESS,

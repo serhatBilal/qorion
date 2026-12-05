@@ -1,0 +1,13 @@
+{
+  "name": "followup",
+  "connect_reps": 20,
+  "stream_reps": 1,
+  "stream_frames": 8,
+  "propagate_nodes": [
+    4,
+    8
+  ],
+  "propagate_blocks": 15,
+  "tx_hops": 20,
+  "sync_blocks": 200
+}
