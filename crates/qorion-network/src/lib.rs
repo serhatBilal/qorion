@@ -6,6 +6,7 @@
 //!   admits a configured peer, and the authority's block seal.
 //! * [`message`]: frames with per-type maximums checked before buffering; canonical payloads.
 //! * [`conn`]: authenticated connections. No message I/O before the peer's Hello verifies.
+//! * [`limits`]: per-peer inbound rates and credit, outbound caps (RFC-0005 §7).
 //! * [`mempool`] and [`service`]: a [`qorion_node::Node`] driven by its peers.
 //!
 //! The authentication protocol is this project's own, unreviewed outside it (threat model).
@@ -16,6 +17,7 @@ pub mod auth;
 pub mod config;
 pub mod conn;
 mod error;
+pub mod limits;
 pub mod mempool;
 pub mod message;
 pub mod service;

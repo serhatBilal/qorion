@@ -242,6 +242,12 @@ impl Limits {
         }
     }
 
+    /// The largest Block frame, head included.
+    #[must_use]
+    pub fn max_block_frame(&self) -> usize {
+        self.block_payload.saturating_add(FRAME_HEAD)
+    }
+
     /// The maximum payload of frame type `t`; `None` for an unknown type.
     #[must_use]
     pub fn max_payload(&self, t: u8) -> Option<usize> {
@@ -353,6 +359,14 @@ impl FrameReader {
     /// # Errors
     /// [`NetError::Frame`]; [`NetError::Codec`] for a payload that does not decode.
     pub fn next_message(&mut self) -> Result<Option<Message>, NetError> {
+        Ok(self.next_frame()?.map(|(m, _)| m))
+    }
+
+    /// As [`Self::next_message`], with the frame's length in bytes (head included).
+    ///
+    /// # Errors
+    /// As [`Self::next_message`].
+    pub fn next_frame(&mut self) -> Result<Option<(Message, usize)>, NetError> {
         let avail = self.buf.get(self.start..).unwrap_or_default();
         let Some((head, rest)) = avail.split_first_chunk::<FRAME_HEAD>() else {
             return Ok(None);
@@ -372,8 +386,9 @@ impl FrameReader {
             return Ok(None);
         };
         let msg = Message::decode_payload(t, payload)?;
-        self.start = self.start.saturating_add(FRAME_HEAD).saturating_add(plen);
-        Ok(Some(msg))
+        let frame = FRAME_HEAD.saturating_add(plen);
+        self.start = self.start.saturating_add(frame);
+        Ok(Some((msg, frame)))
     }
 }
 

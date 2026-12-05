@@ -199,7 +199,7 @@ transactions are dropped.
 | — Block | 200 per second, burst 32 |
 | — GetBlocks | 4 per second, burst 4 |
 | — Status | 100 per second, burst 100 |
-| stale blocks | a Block at or below our height is compared with our own block only within the last 256 heights (for `Conflict`). An older one is dropped without reading storage |
+| stale blocks | a Block at or below our height is compared (for `Conflict`) only with block ids held in memory: the last 256 blocks this process imported or produced. Otherwise it is dropped. Storage is never read for it |
 
 **Backpressure, not loss.** A peer that exceeds its credit or a rate is not disconnected and
 its messages are not dropped. The connection is simply not read until it is within its

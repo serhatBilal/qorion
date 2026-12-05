@@ -1,0 +1,22 @@
+{
+  "scenario": "S4",
+  "victim_ns": [],
+  "control_ns": [],
+  "victim_median_ms": null,
+  "control_median_ms": null,
+  "rss_before_kib": 68308,
+  "rss_peak_kib": 166516,
+  "rss_growth_kib": 98208,
+  "guard_tripped": false,
+  "frames_sent": 8192,
+  "connections": 1,
+  "s4": {
+    "sent": 8192,
+    "control_submit": "Full",
+    "reached_authority": false,
+    "mempool_victim": 8192,
+    "mempool_control": 8192,
+    "mempool_authority": 8192
+  },
+  "s5_sync_ms": null
+}

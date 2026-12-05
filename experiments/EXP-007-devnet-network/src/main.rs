@@ -182,7 +182,7 @@ fn series_connect(fix: &Fixture, reps: usize, tmp: &Path) -> Result<Summary, Str
             .start(move |i| {
                 if matches!(
                     i,
-                    qorion_network::conn::Inbound::Message(Message::Status(_))
+                    qorion_network::conn::Inbound::Message(Message::Status(_), _)
                 ) {
                     let _ = tx.send(Instant::now());
                 }

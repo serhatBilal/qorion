@@ -1,0 +1,29 @@
+{
+  "scenario": "S3",
+  "victim_ns": [
+    2928829235,
+    10553597641,
+    12957037888,
+    14390258619,
+    15217587726,
+    15297276760
+  ],
+  "control_ns": [
+    35939932,
+    35033416,
+    26590109,
+    26701350,
+    29910974,
+    26594701
+  ],
+  "victim_median_ms": 13673.6482535,
+  "control_median_ms": 28.306162,
+  "rss_before_kib": 49012,
+  "rss_peak_kib": 4518212,
+  "rss_growth_kib": 4469200,
+  "guard_tripped": false,
+  "frames_sent": 24795,
+  "connections": 1,
+  "s4": null,
+  "s5_sync_ms": null
+}

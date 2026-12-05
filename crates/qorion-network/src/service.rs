@@ -14,7 +14,7 @@
 //! it restarted) requests the missing blocks with GetBlocks. Full blocks are therefore sent
 //! once per follower and never relayed in a loop.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -33,6 +33,7 @@ use crate::NetError;
 use crate::auth::{seal, verify_seal};
 use crate::config::{NetworkConfig, PeerEntry, PeerId};
 use crate::conn::{self, Established, Inbound, Local, PeerLink};
+use crate::limits::{Held, SERVE_QUEUE_FRAMES};
 use crate::mempool::{Mempool, NotAdmitted};
 use crate::message::{GetBlocks, Limits, MAX_GET_BLOCKS, Message, SealedBlock, Status};
 use crate::tls::TlsContext;
@@ -45,6 +46,8 @@ pub const STATUS_INTERVAL: Duration = Duration::from_secs(10);
 pub const SYNC_TIMEOUT: Duration = Duration::from_secs(10);
 const TICK: Duration = Duration::from_millis(50);
 const EVENT_QUEUE: usize = 4_096;
+/// Stale blocks are compared with ours only within this many recent heights (RFC-0005 §7).
+pub const RECENT_IDS: usize = 256;
 const BACKOFF_MIN: Duration = Duration::from_millis(500);
 const BACKOFF_MAX: Duration = Duration::from_secs(10);
 
@@ -169,6 +172,8 @@ enum Event {
         conn: u64,
         peer: PeerId,
         msg: Message,
+        /// Inbound credit, returned when the event is dropped (RFC-0005 §7).
+        held: Held,
     },
     Closed {
         conn: u64,
@@ -358,6 +363,7 @@ where
         last_block: now,
         is_authority,
         authority_key,
+        recent: VecDeque::with_capacity(RECENT_IDS),
     };
     let service = std::thread::Builder::new()
         .name("qorion-service".into())
@@ -462,6 +468,9 @@ struct Service<P: SignatureProvider> {
     last_block: Instant,
     is_authority: bool,
     authority_key: PolicyPublicKey,
+    /// Ids of the last [`RECENT_IDS`] blocks this process imported or produced, for the
+    /// conflict check of stale blocks.
+    recent: VecDeque<(u64, Hash32)>,
 }
 
 impl<P: SignatureProvider + Clone + Send + Sync + 'static> Service<P> {
@@ -524,10 +533,16 @@ impl<P: SignatureProvider + Clone + Send + Sync + 'static> Service<P> {
                     self.observe(Observation::PeerDisconnected { peer, reason });
                 }
             }
-            Event::Inbound { conn, peer, msg } => {
+            Event::Inbound {
+                conn,
+                peer,
+                msg,
+                held,
+            } => {
                 if self.peers.get(&peer).is_some_and(|p| p.conn == conn) {
                     self.inbound(peer, msg);
                 }
+                drop(held);
             }
             Event::Submit(tx, reply) => {
                 let r = self.admit(tx, None).map_err(|e| format!("{e:?}"));
@@ -557,7 +572,12 @@ impl<P: SignatureProvider + Clone + Send + Sync + 'static> Service<P> {
         let events = self.events.clone();
         let started = est.start(move |inbound| {
             let _ = events.send(match inbound {
-                Inbound::Message(msg) => Event::Inbound { conn, peer, msg },
+                Inbound::Message(msg, held) => Event::Inbound {
+                    conn,
+                    peer,
+                    msg,
+                    held,
+                },
                 Inbound::Closed(r) => Event::Closed {
                     conn,
                     peer,
@@ -700,21 +720,28 @@ impl<P: SignatureProvider + Clone + Send + Sync + 'static> Service<P> {
         Ok(id)
     }
 
-    fn stored_id(&mut self, height: u64) -> Option<Hash32> {
-        if height == self.node.head().height.0 {
-            return self.node.head().id().ok();
+    /// Our block id at `height` if this process still holds it in memory; never reads
+    /// storage, so that replayed stale blocks stay cheap.
+    fn recent_id(&self, height: u64) -> Option<Hash32> {
+        self.recent
+            .iter()
+            .rev()
+            .find(|(h, _)| *h == height)
+            .map(|(_, id)| *id)
+    }
+
+    fn remember(&mut self, height: u64, id: Hash32) {
+        if self.recent.len() >= RECENT_IDS {
+            self.recent.pop_front();
         }
-        if height == 0 {
-            return self.node.genesis_header().id().ok();
-        }
-        self.node.block(height).ok().and_then(|b| b.id().ok())
+        self.recent.push_back((height, id));
     }
 
     fn on_block(&mut self, from: PeerId, sb: SealedBlock) {
         let h = sb.block.header.height.0;
         let own = self.node.head().height.0;
         if h <= own {
-            if let (Some(ours), Ok(theirs)) = (self.stored_id(h), sb.block.id())
+            if let (Some(ours), Ok(theirs)) = (self.recent_id(h), sb.block.id())
                 && ours != theirs
             {
                 self.observe(Observation::Conflict {
@@ -752,9 +779,11 @@ impl<P: SignatureProvider + Clone + Send + Sync + 'static> Service<P> {
         };
         match self.node.import_certified(&sb.block, &seal_bytes) {
             Ok(()) => {
+                let id = sb.block.id().unwrap_or_default();
+                self.remember(h, id);
                 self.observe(Observation::BlockImported {
                     height: h,
-                    id: sb.block.id().unwrap_or_default(),
+                    id,
                     from,
                     at: Instant::now(),
                 });
@@ -825,6 +854,19 @@ impl<P: SignatureProvider + Clone + Send + Sync + 'static> Service<P> {
     }
 
     fn serve(&mut self, peer: PeerId, g: GetBlocks) {
+        // one batch at a time: ignored while the previous answer is still largely queued
+        let busy = self
+            .local
+            .limits
+            .max_block_frame()
+            .saturating_mul(SERVE_QUEUE_FRAMES);
+        if self
+            .peers
+            .get(&peer)
+            .is_none_or(|p| p.link.queued_bytes() >= busy)
+        {
+            return;
+        }
         let own = self.node.head().height.0;
         for h in (g.from..).take(usize::from(g.count)) {
             if h == 0 || h > own {
@@ -868,6 +910,7 @@ impl<P: SignatureProvider + Clone + Send + Sync + 'static> Service<P> {
             }
         }
         let id = block.id().map_err(|e| e.to_string())?;
+        self.remember(block.header.height.0, id);
         let produced = Produced {
             height: block.header.height.0,
             id,

@@ -14,7 +14,8 @@
 
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Shutdown, TcpStream, ToSocketAddrs};
-use std::sync::mpsc::{SyncSender, TrySendError, sync_channel};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc::{SyncSender, sync_channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -24,6 +25,7 @@ use qorion_hashing::Hash32;
 use crate::NetError;
 use crate::auth::{Admission, EXPORTER_LABEL, EXPORTER_LEN, check_hello, make_hello};
 use crate::config::{NetworkConfig, PeerEntry, PeerId};
+use crate::limits::{Credit, Held, OUTBOUND_MAX_BYTES, Rates};
 use crate::message::{FrameReader, Limits, Message, Role};
 use crate::tls::{ALPN, TlsContext};
 
@@ -222,7 +224,7 @@ fn handshake<P: SignatureProvider>(
 #[derive(Debug)]
 pub enum Inbound {
     /// A decoded message.
-    Message(Message),
+    Message(Message, Held),
     /// The connection ended (`None`: closed by us, or cleanly by the peer).
     Closed(Option<NetError>),
 }
@@ -238,6 +240,8 @@ pub struct PeerLink {
     peer: PeerId,
     tx: SyncSender<Out>,
     sock: TcpStream,
+    queued: Arc<AtomicUsize>,
+    credit: Arc<Credit>,
 }
 
 impl core::fmt::Debug for PeerLink {
@@ -255,19 +259,35 @@ impl PeerLink {
         self.peer
     }
 
+    /// Bytes queued for this peer and not yet written to the socket.
+    #[must_use]
+    pub fn queued_bytes(&self) -> usize {
+        self.queued.load(Ordering::Relaxed)
+    }
+
+    /// Bytes received from this peer that wait to be processed (its inbound credit in use).
+    #[must_use]
+    pub fn inbound_bytes(&self) -> usize {
+        self.credit.used()
+    }
+
     /// Queue a complete frame.
     ///
     /// # Errors
-    /// [`NetError::Closed`] if the connection has ended or its queue is full (a peer that does
-    /// not read is disconnected, RFC-0005 §7); the connection is then shut down.
+    /// [`NetError::Closed`] if the connection has ended, or its queue is full in frames or
+    /// bytes (a peer that does not read is disconnected, RFC-0005 §7); the connection is then
+    /// shut down.
     pub fn send(&self, frame: Arc<[u8]>) -> Result<(), NetError> {
-        match self.tx.try_send(Out::Frame(frame)) {
-            Ok(()) => Ok(()),
-            Err(TrySendError::Full(_) | TrySendError::Disconnected(_)) => {
-                let _ = self.sock.shutdown(Shutdown::Both);
-                Err(NetError::Closed)
-            }
+        let len = frame.len();
+        let before = self.queued.fetch_add(len, Ordering::Relaxed);
+        let over = before.saturating_add(len) > OUTBOUND_MAX_BYTES;
+        let sent = !over && self.tx.try_send(Out::Frame(frame)).is_ok();
+        if sent {
+            return Ok(());
         }
+        self.queued.fetch_sub(len, Ordering::Relaxed);
+        let _ = self.sock.shutdown(Shutdown::Both);
+        Err(NetError::Closed)
     }
 }
 
@@ -297,6 +317,12 @@ impl Established {
     /// Start the reader and writer threads. `on_inbound` receives every message, in order,
     /// then exactly one [`Inbound::Closed`].
     ///
+    /// The reader applies RFC-0005 §7's inbound limits before `on_inbound` sees a message: the
+    /// message type's rate, then the connection's credit. Each message carries its [`Held`]
+    /// credit, which is returned when it is dropped, so a message counts against the credit
+    /// until whoever receives it has processed it. While a limit is reached the reader waits,
+    /// and does not read the socket.
+    ///
     /// # Errors
     /// I/O failures setting up the socket or the threads.
     pub fn start<F>(self, mut on_inbound: F) -> Result<PeerLink, NetError>
@@ -314,9 +340,12 @@ impl Established {
         sock.set_write_timeout(Some(WRITE_TIMEOUT))?;
         let shared = Arc::new(Mutex::new(conn));
         let (tx, rx) = sync_channel::<Out>(OUTBOUND_QUEUE);
+        let queued = Arc::new(AtomicUsize::new(0));
+        let credit = Arc::new(Credit::default());
 
         let mut sock_w = sock.try_clone()?;
         let conn_w = shared.clone();
+        let queued_w = queued.clone();
         std::thread::Builder::new()
             .name("qorion-peer-writer".into())
             .spawn(move || {
@@ -334,6 +363,9 @@ impl Established {
                             v
                         };
                         sock_w.write_all(&bytes)?;
+                        if let Out::Frame(f) = &out {
+                            queued_w.fetch_sub(f.len(), Ordering::Relaxed);
+                        }
                     }
                     Ok(())
                 };
@@ -343,15 +375,23 @@ impl Established {
 
         let mut sock_r = sock.try_clone()?;
         let flush = tx.clone();
+        let credit_r = credit.clone();
         std::thread::Builder::new()
             .name("qorion-peer-reader".into())
             .spawn(move || {
+                let mut rates = Rates::default();
+                let mut deliver = |frames: &mut FrameReader| -> Result<(), NetError> {
+                    while let Some((m, len)) = frames.next_frame()? {
+                        rates.admit(&m);
+                        let held = credit_r.acquire(len);
+                        on_inbound(Inbound::Message(m, held));
+                    }
+                    Ok(())
+                };
                 let mut run = || -> Result<(), NetError> {
                     let mut buf = vec![0u8; READ_CHUNK];
                     loop {
-                        while let Some(m) = frames.next_message()? {
-                            on_inbound(Inbound::Message(m));
-                        }
+                        deliver(&mut frames)?;
                         let n = sock_r.read(&mut buf)?;
                         if n == 0 {
                             return Err(NetError::Closed);
@@ -367,9 +407,7 @@ impl Established {
                             if wants_write {
                                 let _ = flush.try_send(Out::Flush);
                             }
-                            while let Some(m) = frames.next_message()? {
-                                on_inbound(Inbound::Message(m));
-                            }
+                            deliver(&mut frames)?;
                             if closed {
                                 return Err(NetError::Closed);
                             }
@@ -385,6 +423,12 @@ impl Established {
                 }));
             })?;
 
-        Ok(PeerLink { peer, tx, sock })
+        Ok(PeerLink {
+            peer,
+            tx,
+            sock,
+            queued,
+            credit,
+        })
     }
 }
