@@ -90,7 +90,7 @@ qorion verify --dir chain --provider aws-lc               # replay from genesis 
 
 Architecture `docs/architecture/` · decisions `docs/adr/` · hybrid design
 `docs/rfc/RFC-0001-hybrid-signatures.md` · transaction format
-`docs/rfc/RFC-0002-transaction-format.md`, `docs/rfc/RFC-0003-block-state-transition.md`, `docs/rfc/RFC-0004-state-commitment.md` · encodings and identifiers `docs/protocol/` · threat
+`docs/rfc/RFC-0002-transaction-format.md`, `docs/rfc/RFC-0003-block-state-transition.md`, `docs/rfc/RFC-0004-state-commitment.md`, `docs/rfc/RFC-0005-devnet-network.md` · encodings and identifiers `docs/protocol/` · threat
 model `docs/security/threat-model.md` · provider survey and M3 transport comparison `docs/research/` · EXP-001
 `docs/experiments/EXP-001.md` · `CONTRIBUTING.md` · `SECURITY.md` · `CHANGELOG.md`.
 

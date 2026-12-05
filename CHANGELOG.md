@@ -2,7 +2,15 @@
 
 ## M2 (in progress, unreleased)
 
-### Proposed (M3, awaiting approval)
+### Added (M3)
+* ADR-0013 (accepted by the maintainer): TLS 1.3 over TCP with rustls, X25519MLKEM768 only,
+  peers admitted by a hybrid signature over the TLS exporter; libp2p and Protobuf dropped
+  from the plan.
+* RFC-0005 draft: permissioned devnet network (static peer file, Hello authentication, frames
+  and limits, authority-sealed blocks, mempool, sync), with its fault model stated (not
+  consensus). EXP-007 hypotheses registered before implementation.
+
+### Proposed (M3, approved; see ADR-0013)
 * **Peer-to-peer transport comparison** (`docs/research/network-transport.md`): libp2p vs
   QUIC (quinn + rustls) vs TCP + rustls, from crate sources and dependency trees. libp2p
   offers no post-quantum or hybrid peer identity and exposes no TLS exporter to bind one to.

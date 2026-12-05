@@ -17,3 +17,4 @@ consequences, status). An accepted ADR is changed only by a new ADR that superse
 | [0010](0010-canonical-codec.md) | Hand-written canonical codec for consensus objects (`qorion-codec`) | Accepted |
 | [0011](0011-ed25519-validity-rule.md) | One Ed25519 validity rule for consensus (strict: no small-order `A`/`R`; amended 2026-12-04: same rule for key registration) | Accepted |
 | [0012](0012-storage-files.md) | Node storage as an append-only block log and state snapshots, standard library only (no database yet) | Accepted |
+| [0013](0013-network-transport.md) | Peer transport is TLS 1.3 over TCP (rustls, X25519MLKEM768 only), peers authenticated by hybrid QORION keys bound to the TLS exporter; no libp2p, no async runtime | Accepted |

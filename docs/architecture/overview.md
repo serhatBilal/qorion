@@ -51,7 +51,7 @@ qorion-exp001 (experiment binary)
 | M0.1 | EXP-001 execution and report | full profile run, report with tables and graphs |
 | M1 | `qorion-primitives`, `qorion-codec`, `qorion-hashing`, `qorion-merkle`, `qorion-transaction`; RFC-0002 transaction format; EXP-002, EXP-003 | canonical encoding fuzzed; signed transactions with replay protection |
 | M2 | `qorion-block`, `qorion-state`, `qorion-storage` (RocksDB evaluation), `qorion-runtime`, single-node `qorion-node`, `qorion-cli` | deterministic single-node chain, crash-recovery tests |
-| M3 | `qorion-network` (libp2p), permissioned multi-node devnet | block/tx propagation, message validation |
+| M3 | `qorion-network` (TLS 1.3 over TCP with rustls, hybrid-authenticated peers; ADR-0013, RFC-0005), permissioned multi-node devnet with one sealing authority | block/tx propagation, message validation; EXP-007 |
 | M4 | `qorion-consensus` (BFT research and implementation); EXP-004 | documented fault model, safety tests |
 | M5 | `qorion-api`, `qorion-explorer`, `qorion-faucet`, public testnet | external security review before any testnet claim |
 

@@ -12,8 +12,7 @@ Tested on Ubuntu 24.04.5 LTS.
 * Fuzzing (M1): a nightly toolchain (`rustup toolchain install nightly --profile minimal`) and
   `cargo install --locked cargo-fuzz@0.13.2`, both user-level. Nightly is used only inside
   `fuzz/`; the workspace stays on the pinned stable toolchain.
-* Not installed yet: `protoc`
-  (needed only when Protobuf network messages are introduced, M3).
+* No `protoc`: network messages use the canonical codec, not Protobuf (ADR-0013).
 
 ```sh
 infrastructure/scripts/check.sh   # fmt, clippy, tests, audit, deny
