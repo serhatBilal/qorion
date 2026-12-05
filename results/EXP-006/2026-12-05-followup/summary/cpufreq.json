@@ -1,0 +1,42 @@
+[
+  {
+    "job": "Ed25519__100000",
+    "samples": 135,
+    "busy_khz_median": 4494252,
+    "busy_khz_p1": 4003755,
+    "busy_khz_max": 4500020,
+    "temp_c_max": 96.0,
+    "core_throttle_events": 956,
+    "package_throttle_events": 478
+  },
+  {
+    "job": "Ed25519__1000000",
+    "samples": 267,
+    "busy_khz_median": 4492122,
+    "busy_khz_p1": 4300233,
+    "busy_khz_max": 4500019,
+    "temp_c_max": 96.0,
+    "core_throttle_events": 544,
+    "package_throttle_events": 272
+  },
+  {
+    "job": "ML-DSA-65__100000",
+    "samples": 74,
+    "busy_khz_median": 4496114,
+    "busy_khz_p1": 4199985,
+    "busy_khz_max": 4500823,
+    "temp_c_max": 94.0,
+    "core_throttle_events": 80,
+    "package_throttle_events": 40
+  },
+  {
+    "job": "ML-DSA-65__1000000",
+    "samples": 511,
+    "busy_khz_median": 4496672,
+    "busy_khz_p1": 4299979,
+    "busy_khz_max": 4500670,
+    "temp_c_max": 95.0,
+    "core_throttle_events": 1758,
+    "package_throttle_events": 879
+  }
+]

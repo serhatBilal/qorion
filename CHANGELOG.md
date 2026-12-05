@@ -27,6 +27,10 @@
 ### Added
 * `qorion-state` leaf cache (node-side, root unchanged): a full ML-DSA-65 block at 100k
   accounts executes in 63 ms instead of 779 ms (EXP-005 follow-up); interior nodes remain O(n).
+* EXP-006 (sparse Merkle state commitment): full ML-DSA-65 block at 1M accounts validates in
+  20 ms single-threaded, of which 3.8 ms is the root (21 %); creation costs the same as
+  change; H1, H2, H4, H5 accepted; H3 rejected on the first run because of a harness bias
+  (clustered recipients), accepted after the correction (follow-up run).
 * RFC-0004 and EXP-006 hypotheses (registered before implementation and measurement).
 * EXP-005 (state commitment cost): hypotheses registered before the run; harness `exp005`
   (reproduce from `9ae4fe1`; it became the EXP-006 harness);

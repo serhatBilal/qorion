@@ -1,6 +1,8 @@
 # RFC-0004: State commitment version 2 (compressed sparse Merkle tree)
 
-Status: Draft, implemented in `qorion-state` (M2). Replaces the state root of RFC-0003 §3 (the
+Status: Draft, implemented in `qorion-state` (M2), measured by EXP-006: a full ML-DSA-65 block at
+1M accounts costs 3.8 ms of state root (21 % of single-thread validation), and creating
+accounts costs the same as changing them. Replaces the state root of RFC-0003 §3 (the
 sorted-list Merkle tree); the rest of RFC-0003 is unchanged. Normative summary:
 `docs/protocol/state.md`. Motivated and budgeted by EXP-005, evaluated by EXP-006.
 

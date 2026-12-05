@@ -53,7 +53,8 @@ network, consensus or storage exists yet; their threat models are added with tho
 * **State commitment scaling** (EXP-005): the O(n) state root dominates block validation
   from about 2 000 ML-DSA-65 accounts (98 % at 100k). An attacker who can create accounts
   cheaply (no fees yet) can slow every node linearly. **Addressed by RFC-0004**: a sparse
-  Merkle tree keyed by id costs O(k log n) per block, creation included (EXP-006 measures it).
+  Merkle tree keyed by id costs O(k log n) per block, creation included (EXP-006: 3.8 ms per
+  full ML-DSA-65 block at 1M accounts; creating an account costs the same as changing one).
   Remaining: grinding ids with long shared prefixes lengthens paths by one node hash per bit
   of work doubled (RFC-0004 §4).
 * **Provider coverage per chain**: a node's provider must support every policy the chain
