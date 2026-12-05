@@ -51,6 +51,10 @@ Choices:
 
 ## 3. Account state
 
+> **Superseded for the state root by RFC-0004** (compressed sparse Merkle tree keyed by id,
+> leaves committing to the key commitment). The account format and everything else in this
+> section still apply; the text below records the version-1 design and why it was replaced.
+
 ```text
 Account     = key: bytes(≤ 4096) PolicyPublicKey | nonce:u64 | balance:u128
 entry(id,a) = H(state-entry, id || Account encoding)
@@ -63,12 +67,9 @@ so a state leaf cannot be confused with a transaction leaf.
 
 Limitation: the root is recomputed from all accounts on every block, O(n). EXP-005 measured
 it. It becomes the larger part of single-thread block execution from about 2 100 ML-DSA-65
-accounts, and takes 98 % (0.78 s per full block) at 100k. A node-side leaf cache, which does
-not change the root and is now implemented, cuts the block to 63 ms (the root to 42 ms). Large states need a commitment with stable positions
-(O(k log n), modelled at about 5 ms per block at 1M accounts). An incremental
-authenticated structure (a sparse Merkle tree, or a Jellyfish-style tree) is a later decision
-and must be measured first (EXP to be registered). Non-membership proofs are possible in
-principle (adjacent leaves in the sorted list), but none are defined yet.
+accounts, and takes 98 % (0.78 s per full block) at 100k. A node-side leaf cache cut the block
+to 63 ms (the root to 42 ms), but interior nodes stayed O(n) and every new account shifted all
+later leaves. RFC-0004 replaces this commitment (EXP-006 measures the replacement).
 
 Accounts are never deleted.
 
@@ -175,11 +176,12 @@ Choosing the consensus provider per chain is a deployment rule for M3.
 
 Header: 118 bytes; empty block: 122 bytes. A block of n transactions costs 122 + Σ|tx| bytes.
 Validation cost per transaction is the EXP-003 pipeline plus one account lookup and write in
-an ordered map. The state root is O(accounts) per block (§3); its cost is not yet measured.
+an ordered map. The version-1 state root was O(accounts) per block (§3, EXP-005); RFC-0004
+makes it O(k log n).
 
 ## 8. Open questions
 
-* An incremental state commitment, and when it is needed (measure the O(n) root first).
+* ~~An incremental state commitment~~: RFC-0004, after EXP-005 measured the O(n) root.
 * Fees or resource pricing; spam (still relying on permissioning).
 * Maximum `valid_until - height` window; mempool rules.
 * Account creation without a sponsor; proof of possession under a fee model.

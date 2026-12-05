@@ -72,6 +72,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "state_proof"
+path = "fuzz_targets/state_proof.rs"
+test = false
+doc = false
+bench = false
+
 # Writes seed corpora (valid encodings) for the targets above: `cargo +nightly run --release --bin make_seeds`.
 [[bin]]
 name = "make_seeds"

@@ -1,7 +1,7 @@
 # Account state and state transition version 1
 
-Status: M2, normative summary of RFC-0003. Implementation: `crates/qorion-state`,
-`crates/qorion-runtime`.
+Status: M2, normative summary of RFC-0003 and, for the state root, RFC-0004 (state commitment
+version 2). Implementation: `crates/qorion-state`, `crates/qorion-runtime`.
 
 ## State
 
@@ -9,10 +9,26 @@ Status: M2, normative summary of RFC-0003. Implementation: `crates/qorion-state`
 Account     = key: bytes(≤ 4096) PolicyPublicKey   the key that currently controls the account
             | nonce:u64                           the next transaction's nonce
             | balance:u128
-entry(id,a) = H(state-entry, id || Account encoding)
-state root  = MTH([H(merkle-leaf, entry(id, a)) for (id, a) in ascending id order])
 snapshot    = count:u32 | (id:[32] | Account)*    ids strictly ascending
 ```
+
+## State root (RFC-0004)
+
+```text
+LeafData   = id:[32] | key_commitment:[32] | nonce:u64 | balance:u128     (88 bytes)
+leaf       = H(state-leaf, LeafData)        key_commitment = commitment of the current key
+node(l, r) = H(state-node, l || r)
+EMPTY      = H(state-empty, "")
+T(∅, d) = EMPTY    T({x}, d) = leaf(x)    T(S, d) = node(T(S0, d+1), T(S1, d+1)) for |S| ≥ 2
+state root = T(all accounts, 0)             S0/S1: ids whose bit d is 0/1 (bit 0 = MSB of byte 0)
+StateProof = count:u32 (≤ 256) | sibling:[32]*count | tag:u8 | LeafData if tag = 1
+```
+
+The root depends only on the set of accounts. Verification of a proof, and why the terminal
+leaf carries its full data: RFC-0004 §5. Known answers (from an independent Python
+implementation): empty root `f2a32b47…77b3f796`; the five-leaf tree of the
+`known_answers_from_an_independent_reference` test in `crates/qorion-state` has root
+`2066d5c3…f160f240`.
 
 An account's id is the commitment to the key it was created with (RFC-0001); RotateKey changes
 `key`, never the id. Accounts are never deleted.

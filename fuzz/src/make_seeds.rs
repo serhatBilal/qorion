@@ -2,6 +2,9 @@
 //! from deep inside the decoders instead of having to discover exact lengths and tags.
 use std::path::Path;
 
+#[path = "state_fixture.rs"]
+mod state_fixture;
+
 use qorion_codec::encode_to_vec;
 use qorion_crypto::{PolicySecretKey, PolicySigner, SignaturePolicy};
 use qorion_crypto_provider_rust::RustCryptoProvider;
@@ -95,6 +98,7 @@ fn main() {
         }
     }
     chain_seeds(&p);
+    state_proof_seeds();
     println!("seed corpora written to fuzz/corpus/");
 }
 
@@ -200,4 +204,15 @@ fn chain_seeds(p: &RustCryptoProvider) {
         "account",
         &with(3, encode_to_vec(acct).expect("enc")),
     );
+}
+
+/// A genuine proof for every fixture id (membership and non-membership), each prefixed by the
+/// `state_proof` selector byte of its id.
+fn state_proof_seeds() {
+    let f = state_fixture::fixture();
+    for (i, (id, _)) in f.queries.iter().enumerate() {
+        let mut v = vec![i as u8];
+        v.extend_from_slice(&encode_to_vec(&f.state.prove(id)).expect("encode"));
+        put("state_proof", &format!("proof_{i:02}"), &v);
+    }
 }

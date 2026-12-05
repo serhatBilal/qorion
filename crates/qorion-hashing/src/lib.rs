@@ -61,8 +61,12 @@ pub enum Domain {
     MerkleEmpty,
     /// Block identifier: hash of a block header's encoding (RFC-0003).
     BlockHeader,
-    /// One account's entry in the state commitment: `H(StateEntry, account id || account)`.
-    StateEntry,
+    /// A leaf of the state tree: `H(StateLeaf, LeafData encoding)` (RFC-0004).
+    StateLeaf,
+    /// An interior node of the state tree: `H(StateNode, left || right)` (RFC-0004).
+    StateNode,
+    /// The empty state subtree: `H(StateEmpty, "")` (RFC-0004).
+    StateEmpty,
     /// The genesis configuration; its hash is the genesis block's `parent` field.
     Genesis,
     /// Integrity check of a record in a node's local storage (not part of the protocol, but
@@ -72,14 +76,16 @@ pub enum Domain {
 
 impl Domain {
     /// Every domain, for uniqueness tests.
-    pub const ALL: [Domain; 9] = [
+    pub const ALL: [Domain; 11] = [
         Self::TxId,
         Self::TxSigning,
         Self::MerkleLeaf,
         Self::MerkleNode,
         Self::MerkleEmpty,
         Self::BlockHeader,
-        Self::StateEntry,
+        Self::StateLeaf,
+        Self::StateNode,
+        Self::StateEmpty,
         Self::Genesis,
         Self::StorageRecord,
     ];
@@ -94,7 +100,9 @@ impl Domain {
             Self::MerkleNode => "QORION/merkle-node/v1",
             Self::MerkleEmpty => "QORION/merkle-empty/v1",
             Self::BlockHeader => "QORION/block-header/v1",
-            Self::StateEntry => "QORION/state-entry/v1",
+            Self::StateLeaf => "QORION/state-leaf/v1",
+            Self::StateNode => "QORION/state-node/v1",
+            Self::StateEmpty => "QORION/state-empty/v1",
             Self::Genesis => "QORION/genesis/v1",
             Self::StorageRecord => "QORION/storage-record/v1",
         }

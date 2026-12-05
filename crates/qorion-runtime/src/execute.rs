@@ -145,7 +145,7 @@ pub fn execute_block<P: SignatureProvider + ?Sized>(
         execute_tx(provider, &cfg, &mut overlay, height, tx)
             .map_err(|rejection| RuntimeError::Tx { index, rejection })?;
     }
-    if h.state_root != overlay.root()? {
+    if h.state_root != overlay.root() {
         return Err(RuntimeError::StateRootMismatch);
     }
     Ok(overlay.into_changes())
@@ -237,7 +237,7 @@ pub fn build_block<P: SignatureProvider + ?Sized>(
         tx_count: u32::try_from(txs.len())
             .map_err(|_| qorion_codec::CodecError::InvalidValue("transaction count"))?,
         tx_root: qorion_block::tx_root(&txs)?,
-        state_root: overlay.root()?,
+        state_root: overlay.root(),
     };
     Ok(BuiltBlock {
         block: Block { header, txs },

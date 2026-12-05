@@ -479,7 +479,6 @@ dependencies = [
  "qorion-codec",
  "qorion-crypto",
  "qorion-hashing",
- "qorion-merkle",
  "qorion-primitives",
  "qorion-transaction",
 ]

@@ -137,7 +137,7 @@ impl Chain {
     fn apply(&mut self, block: &Block) -> Result<(), RuntimeError> {
         apply_block(&P, &self.params, &mut self.state, &self.head, block)?;
         // the leaf cache must agree with a full recomputation after every block
-        assert_eq!(self.state.root_uncached().unwrap(), block.header.state_root);
+        assert_eq!(self.state.root_uncached(), block.header.state_root);
         self.head = block.header;
         self.blocks.push(block.clone());
         Ok(())
@@ -464,7 +464,7 @@ fn replay_across_blocks_is_rejected() {
     let mut c = Chain::new(PARAMS, &[(&alice, 100), (&bob, 0)]);
     let tx = alice.pay(0, &bob, 10);
     c.commit(vec![tx.clone()]);
-    let root = c.state.root().unwrap();
+    let root = c.state.root();
     let again = c.forge(vec![tx], root);
     assert!(matches!(
         c.apply(&again),
@@ -496,7 +496,7 @@ fn key_rotation_ed25519_to_ml_dsa_keeps_the_account() {
     assert_eq!((acct.nonce, acct.balance), (Nonce(1), Amount(100)));
     assert_ne!(AccountId::of(new.public_key()), id);
     // the old key no longer controls the account
-    let root = c.state.root().unwrap();
+    let root = c.state.root();
     assert!(matches!(
         c.apply(&c.forge(vec![presigned], root)),
         Err(RuntimeError::Tx {
@@ -637,7 +637,7 @@ fn both_providers_compute_the_same_transition() {
         aws_head = blk.header;
     }
     assert_eq!(aws_state, c.state);
-    assert_eq!(aws_state.root().unwrap(), c.head.state_root);
+    assert_eq!(aws_state.root(), c.head.state_root);
 }
 
 #[test]

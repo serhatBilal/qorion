@@ -10,6 +10,16 @@
   `ed25519_agreement` fuzz target extended (mutation check: the fuzzer finds it in seconds).
 
 ### Changed
+* **State commitment version 2 (RFC-0004), breaking:** the state root is a compressed binary
+  sparse Merkle tree keyed by account id, whose leaves commit to the key commitment instead
+  of the key. O(k log n) per block (creation included), history-independent, with membership
+  and non-membership proofs (`State::prove`, `verify_proof`, canonical `StateProof`
+  encoding). Hash domains `state-leaf`, `state-node`, `state-empty` added, `state-entry`
+  retired. `State::root` and `Overlay::root` are infallible. Chain directories created by
+  earlier builds must be re-created from their genesis file. Known answers checked against an
+  independent Python implementation; new `state_proof` fuzz target (3.3 M runs, no failure);
+  four tree mutations tried, three detected, the fourth unreachable without deletions.
+  The leaf cache below is superseded.
 * Key authority (RFC-0003 §5): the key registered in state for the sender verifies its
   transactions; RFC-0002's `sender == AccountId(K)` check and `TxError::SenderMismatch` are
   removed, and `TransactionBody::sign` no longer requires the signer's key to match the sender.
@@ -17,7 +27,9 @@
 ### Added
 * `qorion-state` leaf cache (node-side, root unchanged): a full ML-DSA-65 block at 100k
   accounts executes in 63 ms instead of 779 ms (EXP-005 follow-up); interior nodes remain O(n).
-* EXP-005 (state commitment cost): hypotheses registered before the run; harness `exp005`;
+* RFC-0004 and EXP-006 hypotheses (registered before implementation and measurement).
+* EXP-005 (state commitment cost): hypotheses registered before the run; harness `exp005`
+  (reproduce from `9ae4fe1`; it became the EXP-006 harness);
   results `results/EXP-005/2026-12-05/`. The O(n) state root dominates post-quantum block
   validation from about 2 100 accounts (98 % at 100k ML-DSA-65 accounts); a leaf cache would
   give 17×; H3 partly rejected (Ed25519 2.8× vs ≥ 3× predicted).

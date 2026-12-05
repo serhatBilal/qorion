@@ -46,13 +46,14 @@ crates/qorion-merkle                 RFC 9162-shaped Merkle trees and inclusion 
 crates/qorion-primitives             chain id, account id, nonce, height, amount
 crates/qorion-transaction            transaction format v1 (RFC-0002), RotateKey (RFC-0003)
 crates/qorion-block                  block format v1 (RFC-0003)
-crates/qorion-state                  accounts, state root, overlay (RFC-0003)
+crates/qorion-state                  accounts, sparse Merkle state root and proofs, overlay (RFC-0003, RFC-0004)
 crates/qorion-runtime                genesis and the deterministic state transition (RFC-0003)
 crates/qorion-storage                append-only block log, state snapshots (ADR-0012)
 crates/qorion-node                   single-node chain: produce, import, crash recovery
 crates/qorion-cli                    `qorion` tool: keys, genesis, transactions, node commands
 experiments/EXP-001-signature-benchmark   signature benchmark harness (binary `exp001`)
 experiments/EXP-003-transaction-overhead  transaction/block overhead harness (binary `exp003`)
+experiments/EXP-006-sparse-state-commitment  state commitment cost harness (binary `exp006`)
 experiments/bench-common             statistics, environment record, frequency monitoring
 docs/{architecture,adr,rfc,protocol,security,research,experiments,development}
 fuzz/                                cargo-fuzz targets (nightly, separate workspace)
@@ -89,7 +90,7 @@ qorion verify --dir chain --provider aws-lc               # replay from genesis 
 
 Architecture `docs/architecture/` · decisions `docs/adr/` · hybrid design
 `docs/rfc/RFC-0001-hybrid-signatures.md` · transaction format
-`docs/rfc/RFC-0002-transaction-format.md`, `docs/rfc/RFC-0003-block-state-transition.md` · encodings and identifiers `docs/protocol/` · threat
+`docs/rfc/RFC-0002-transaction-format.md`, `docs/rfc/RFC-0003-block-state-transition.md`, `docs/rfc/RFC-0004-state-commitment.md` · encodings and identifiers `docs/protocol/` · threat
 model `docs/security/threat-model.md` · provider survey `docs/research/` · EXP-001
 `docs/experiments/EXP-001.md` · `CONTRIBUTING.md` · `SECURITY.md` · `CHANGELOG.md`.
 

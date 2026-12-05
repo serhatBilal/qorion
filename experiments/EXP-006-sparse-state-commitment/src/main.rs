@@ -1,13 +1,13 @@
-//! EXP-005 harness: cost of the state commitment as the number of accounts grows.
+//! EXP-006 harness: cost of the sparse Merkle state commitment (RFC-0004).
 //!
 //! ```text
-//! exp005 run    --profile smoke|full|followup --out DIR
-//! exp005 worker --policy <name> --n N --profile P --out DIR
-//! exp005 report --in DIR
+//! exp006 run    --profile smoke|full --out DIR
+//! exp006 worker --policy <name> --n N --profile P --out DIR
+//! exp006 report --in DIR
 //! ```
 //!
 //! One worker process per (policy, n), so that memory is measured per state. Methodology and
-//! registered hypotheses: `docs/experiments/EXP-005.md`.
+//! registered hypotheses: `docs/experiments/EXP-006.md`.
 
 #![allow(
     clippy::print_stdout,
@@ -51,26 +51,16 @@ impl Profile {
     };
     const FULL: Self = Self {
         name: "full",
-        ed25519_n: &[1_000, 10_000, 100_000, 1_000_000],
-        mldsa_n: &[1_000, 10_000, 100_000],
+        ed25519_n: &[10_000, 100_000, 1_000_000],
+        mldsa_n: &[10_000, 100_000, 1_000_000],
         reps: 15,
         reps_large: 7,
         snapshot_reps: 3,
-    };
-    /// The large cases only, to measure the node's leaf cache (EXP-005 follow-up).
-    const FOLLOWUP: Self = Self {
-        name: "followup",
-        ed25519_n: &[100_000, 1_000_000],
-        mldsa_n: &[10_000, 100_000],
-        reps: 15,
-        reps_large: 7,
-        snapshot_reps: 1,
     };
     fn by_name(n: &str) -> Option<Self> {
         match n {
             "smoke" => Some(Self::SMOKE),
             "full" => Some(Self::FULL),
-            "followup" => Some(Self::FOLLOWUP),
             _ => None,
         }
     }
@@ -123,7 +113,7 @@ fn cmd_run(a: &Args) -> Result<(), String> {
     }
     let mut monitor = cpufreq::Monitor::start();
     for (p, n) in &jobs {
-        println!("[exp005] {} n={n} ({} profile)", p.name(), profile.name);
+        println!("[exp006] {} n={n} ({} profile)", p.name(), profile.name);
         monitor.begin(format!("{}__{n}", p.name()));
         let status = Command::new(&exe)
             .args([
@@ -149,7 +139,7 @@ fn cmd_run(a: &Args) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     write_json(&out.join("summary").join("cpufreq.json"), &freq)?;
     report::write(&out)?;
-    println!("[exp005] done: {}", out.join("report.md").display());
+    println!("[exp006] done: {}", out.join("report.md").display());
     Ok(())
 }
 
@@ -185,12 +175,12 @@ fn main() -> ExitCode {
             .get("--in")
             .ok_or_else(|| "--in DIR required".to_owned())
             .and_then(|d| report::write(Path::new(d))),
-        _ => Err("usage: exp005 run|worker|report (see src/main.rs)".into()),
+        _ => Err("usage: exp006 run|worker|report (see src/main.rs)".into()),
     };
     match r {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("exp005: {e}");
+            eprintln!("exp006: {e}");
             ExitCode::FAILURE
         }
     }
@@ -201,8 +191,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn smoke_job_runs_and_leaf_cache_matches() {
-        let dir = std::env::temp_dir().join(format!("exp005-test-{}", std::process::id()));
+    fn smoke_job_runs_and_roots_agree() {
+        let dir = std::env::temp_dir().join(format!("exp006-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("dir");
         for p in [SignaturePolicy::Ed25519, SignaturePolicy::MlDsa65] {
             let r = work::run(p, 400, &Profile::SMOKE, &dir).expect("run");

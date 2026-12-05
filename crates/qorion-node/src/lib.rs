@@ -195,7 +195,7 @@ impl<P: SignatureProvider> Node<P> {
             store.block(h).ok()?.header
         };
         let consistent =
-            header.id().ok()? == snap.block_id && snap.state.root().ok()? == header.state_root;
+            header.id().ok()? == snap.block_id && snap.state.root() == header.state_root;
         consistent.then_some((snap, header))
     }
 

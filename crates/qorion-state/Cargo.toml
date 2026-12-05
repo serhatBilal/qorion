@@ -12,7 +12,6 @@ publish.workspace = true
 qorion-codec.workspace = true
 qorion-crypto.workspace = true
 qorion-hashing.workspace = true
-qorion-merkle.workspace = true
 qorion-primitives.workspace = true
 qorion-transaction.workspace = true
 

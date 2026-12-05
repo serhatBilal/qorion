@@ -160,7 +160,7 @@ pub fn genesis<P: SignatureProvider + ?Sized>(
             .ok_or(RuntimeError::Genesis("total supply overflows"))?;
         overlay.put(id, Account::new(a.key.clone(), a.balance));
     }
-    let state_root = overlay.root()?;
+    let state_root = overlay.root();
     let header = BlockHeader {
         version: BLOCK_VERSION,
         chain_id: g.params.chain_id,
