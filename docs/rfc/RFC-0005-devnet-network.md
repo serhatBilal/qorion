@@ -168,6 +168,9 @@ Each node keeps a mempool of at most 8 192 transactions. A Transaction message, 
 transaction handed to the node locally, is admitted if all of these hold:
 
 * its id is not already in the mempool;
+* no other transaction with the same sender and nonce is in the mempool. The first one seen
+  wins. A sender therefore holds at most 16 places, one per nonce in the window. Without this
+  rule one funded account could fill the mempool with variants of a single nonce (EXP-008);
 * the sender exists, and `verify_signed` passes under the sender's current key;
 * `nonce` lies in `[state nonce, state nonce + 16)`;
 * `valid_until ≥ height + 1`.
@@ -187,13 +190,34 @@ transactions are dropped.
 |---|---|
 | Hello deadline after TCP accept | 5 s (TLS handshake and Hello) |
 | connections awaiting their Hello | 16 (more are closed at accept) |
-| outbound queue per peer | 1 024 frames. When full, the peer is disconnected (a slow or stuck reader) |
-| inbound | frames processed in order. Their cost is bounded by the frame maximums and by the per-message work (one seal verification and one block execution, or one transaction verification) |
 | idle | 30 s without any frame |
+| outbound queue per peer | 1 024 frames **and** 64 MiB. When either is exceeded, the peer is disconnected (a slow or stuck reader) |
+| GetBlocks | served only while fewer than 16 maximum-size Block frames' worth of bytes are queued to that peer; otherwise ignored. The requester times out and asks again |
+| inbound credit per peer | at most 4 MiB of received frames waiting to be processed (one frame is always allowed). Until the service has processed enough of them, the connection is not read |
+| inbound rate per peer and type | token buckets, applied before a message is queued: |
+| — Transaction | 2 000 per second, burst 1 024 |
+| — Block | 200 per second, burst 32 |
+| — GetBlocks | 4 per second, burst 4 |
+| — Status | 100 per second, burst 100 |
+| stale blocks | a Block at or below our height is compared with our own block only within the last 256 heights (for `Conflict`). An older one is dropped without reading storage |
 
-Per-peer rate limits beyond these are left out of version 1. Admitted peers are configured
-operators. What a flooding peer costs has **not** been measured: EXP-007 measures honest
-traffic only, and this is an open item.
+**Backpressure, not loss.** A peer that exceeds its credit or a rate is not disconnected and
+its messages are not dropped. The connection is simply not read until it is within its
+limits again, so TCP pushes back on the sender. An honest peer can exceed a rate only by
+relaying more than 2 000 transactions per second. That is more than six full blocks per
+second, above what this devnet executes (EXP-007). If it does, its later messages, its blocks
+included, wait behind its transactions.
+
+**What this bounds.** Per malicious admitted peer:
+* memory: at most its credit inbound and 64 MiB outbound;
+* service work: at most its rates times the per-message cost. Transaction flood: 2 000
+  signature verifications per second. Block flood: 200 seal checks or cheap drops per second.
+  GetBlocks: one batch at a time, at most 4 per second;
+* delay to other peers' messages: only what its queued credit costs to process.
+
+It does not bound the number of malicious peers. Each one adds its own share, and the fault
+model (§1) assumes configured operators. It also does not stop an unauthenticated host from
+occupying the 16 handshake slots for up to 5 s at a time. That is an open item (§9).
 
 ## 8. Hash domains
 
@@ -207,6 +231,9 @@ a transaction or as a block header.
 
 * Quorum certificates (M4) in place of the seal, and an authority set in genesis rather than in
   a deployment file.
-* Per-peer rate limits and peer scoring.
+* Peer scoring: disconnecting or banning peers that send invalid signatures. Today that is
+  bounded by rate, not punished (§6, §7).
+* Unauthenticated hosts occupying the 16 handshake slots (slowloris). A source-address
+  allowlist taken from the network file is a candidate.
 * Light-client proof transport (RFC-0004 proofs).
 * QUIC (ADR-0013) if TCP measurably limits propagation.
