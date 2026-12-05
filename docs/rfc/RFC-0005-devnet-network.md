@@ -5,7 +5,8 @@ Status: Draft (M3). Transport decision: ADR-0013, from the comparison in
 (transactions) and RFC-0003 (blocks). Implemented in `qorion-network`. Evaluated by EXP-007:
 authentication and transport are cheap (H1, H2 and H4 accepted). Propagation and sync cost
 more than execution alone, because of the durable append and of co-located nodes sharing a CPU
-(H3 and H5 rejected).
+(H3 and H5 rejected). Per-peer limits (§6–§7) evaluated by EXP-008: they bound what one
+malicious admitted peer costs.
 
 ## 1. Scope and fault model
 

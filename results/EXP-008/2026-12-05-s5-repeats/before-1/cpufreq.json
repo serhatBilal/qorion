@@ -1,0 +1,12 @@
+[
+  {
+    "job": "S5",
+    "samples": 218,
+    "busy_khz_median": 4399994,
+    "busy_khz_p1": 2667823,
+    "busy_khz_max": 4500015,
+    "temp_c_max": 92.0,
+    "core_throttle_events": 0,
+    "package_throttle_events": 0
+  }
+]

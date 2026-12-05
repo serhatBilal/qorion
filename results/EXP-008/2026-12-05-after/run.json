@@ -1,0 +1,9 @@
+{
+  "variant": "after",
+  "profile": {
+    "name": "full",
+    "pre_blocks": 16,
+    "attack_blocks": 6,
+    "sync_blocks": 200
+  }
+}

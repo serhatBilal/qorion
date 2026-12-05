@@ -1,0 +1,15 @@
+{
+  "scenario": "S5",
+  "victim_ns": [],
+  "control_ns": [],
+  "victim_median_ms": null,
+  "control_median_ms": null,
+  "rss_before_kib": 0,
+  "rss_peak_kib": 0,
+  "rss_growth_kib": 0,
+  "guard_tripped": false,
+  "frames_sent": 0,
+  "connections": 0,
+  "s4": null,
+  "s5_sync_ms": 4891.924349
+}

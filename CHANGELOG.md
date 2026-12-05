@@ -25,6 +25,22 @@
   and limits, authority-sealed blocks, mempool, sync), with its fault model stated (not
   consensus). EXP-007 hypotheses registered before implementation.
 
+* **Per-peer limits** (RFC-0005 §6–§7) and **EXP-008** (a malicious admitted peer, before
+  and after). Before the limits:
+  * a forged-transaction flood slowed the victim's block import from 27 ms to 202 ms;
+  * a stale-block replay grew memory by 4.3 GiB, and imports took 13.7 s;
+  * a GetBlocks flood queued 1 GiB;
+  * one funded account filled every mempool.
+
+  After the limits, each scenario costs at most 37 MiB, and propagation stays at 26–30 ms.
+  Hypotheses accepted: B1, B3, B4 and L1 to L4. **Rejected:**
+  * B2's delay part: the version-1 rule already dropped the flooding peer after one burst;
+  * L5: the registered sync run was 1.40× slower; three alternating repeats per variant show
+    no difference.
+
+  Limits: token buckets per message type and a 4 MiB inbound credit, both by backpressure; a
+  64 MiB outbound cap; GetBlocks served one batch at a time; stale blocks checked against the
+  last 256 ids in memory; one transaction per (sender, nonce).
 * **EXP-007 evaluated** (`results/EXP-007/2026-12-05/`).
   * Accepted:
     * H1: peer connection with TLS 1.3, X25519MLKEM768 and hybrid Hellos takes 0.94 ms;

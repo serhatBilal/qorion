@@ -54,6 +54,8 @@ single-node chain and its storage (M2), and the permissioned devnet network (M3,
 | harvest-now-decrypt-later, classical downgrade of the session key (M3) | TLS 1.3, X25519MLKEM768 as the only group (a classical-only client is refused, test) | `qorion-network` `tls`, ADR-0013 |
 | a follower injecting blocks (M3) | authority seal over chain and block id, verified before execution; full block validation; a bad seal or an invalid sealed block disconnects the sender | `qorion-network` `service`, RFC-0005 §5 |
 | oversized or malformed messages (M3) | per-type frame maximums checked from the head before buffering; canonical decoding; outbound queue bound (a non-reading peer is dropped); 5 s Hello deadline; 16 pending handshakes; 30 s idle timeout | `qorion-network` `message`, `conn`, `service`; fuzz target `p2p_frames` |
+| an admitted peer flooding (M3) | per-peer token buckets by message type and a 4 MiB inbound credit, both by backpressure; 64 MiB outbound cap; GetBlocks served one batch at a time; stale blocks checked from memory only. Measured before and after (EXP-008) | `qorion-network` `limits`, `conn`, `service`; RFC-0005 §7 |
+| mempool stuffing by one account (M3) | one transaction per (sender, nonce), so at most 16 places per account | `qorion-network` `mempool`; RFC-0005 §6; EXP-008 S4 |
 
 ## Known gaps (open)
 * **Migration window**: an account whose current algorithm is broken can be taken over by a
@@ -98,8 +100,12 @@ single-node chain and its storage (M2), and the permissioned devnet network (M3,
   argument is a sketch, and the custom TLS verifier accepts any TLS-level key by design.
 * **No consensus (M3)**: one authority seals blocks. If it stops, the chain stops. If it
   equivocates, followers log the conflict but can split. A malicious admitted peer can
-  withhold blocks and transactions or flood within the frame and queue bounds. There are no
-  per-peer rate limits or peer scoring yet (RFC-0005 §7).
+  withhold blocks and transactions. Its flooding is bounded per peer (RFC-0005 §7, EXP-008),
+  but it is not punished: there is no peer scoring, and k malicious peers cost k times as
+  much.
+* **Handshake slots (M3)**: an unauthenticated host can hold the 16 pending-handshake slots
+  for 5 s at a time and delay honest connections (RFC-0005 §9). Not measured.
+* **Mempool by many accounts**: 512 funded accounts can still fill the 8 192 places.
 * **Network file is trusted**: whoever can edit a node's network file decides which keys it
   admits and which key it accepts seals from.
 * **Spam**: no fees exist (no economics), so nothing prices transactions; a permissioned
